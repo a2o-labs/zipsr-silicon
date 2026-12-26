@@ -98,13 +98,28 @@ def test_apache_headers_zero_lint_waivers_and_zero_forbidden_strings() -> None:
         "/" + "nix/" + "store",
     )
     ban_pat = re.compile("(" + "|".join(ban_terms) + ")", re.IGNORECASE)
+    skip_dirs = {
+        ".git",
+        "__pycache__",
+        "venv",
+        "dist",
+        "build",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".eggs",
+    }
     hits: list[str] = []
     for p in sorted(ROOT.rglob("*")):
         if not p.is_file() or p == Path(__file__).resolve():
             continue
         if p.name in ("a2o_checkpatch.py", "A2O_LINUX_ENGINEERING_STANDARD.md"):
             continue
-        if any(part == ".git" or part == "__pycache__" for part in p.parts):
+        rel_parts = p.relative_to(ROOT).parts
+        if any(
+            part.startswith(".venv") or part in skip_dirs or part.endswith(".egg-info")
+            for part in rel_parts
+        ):
             continue
         if p.suffix in (
             ".py",
@@ -120,6 +135,7 @@ def test_apache_headers_zero_lint_waivers_and_zero_forbidden_strings() -> None:
             ".cff",
             ".txt",
             ".json",
+            ".svg",
         ):
             txt = p.read_text(encoding="utf-8", errors="ignore")
             m = ban_pat.search(txt)
