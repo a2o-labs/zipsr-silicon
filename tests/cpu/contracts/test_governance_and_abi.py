@@ -1,4 +1,5 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 A2O Labs
 # Licensed under the Apache License, Version 2.0 (the "License"); see LICENSE for details.
 """Governance, PUBLIC_ABI, checkpatch, workflow SHA-pin, version sync, and hygiene contracts."""
 
@@ -57,28 +58,53 @@ def test_github_actions_pins_and_version_sync() -> None:
     assert json.loads(p_ver.stdout)["ok"] is True
 
 
-def test_apache_headers_and_zero_internal_codenames() -> None:
+def test_apache_headers_zero_lint_waivers_and_zero_forbidden_strings() -> None:
     src_root = ROOT / "src" / "zipsr_silicon"
     for p in sorted(src_root.rglob("*.py")):
-        assert "Apache License, Version 2.0" in p.read_text(encoding="utf-8")[:600], str(p)
-    for ext in ("*.sv", "*.tla", "*.cpp"):
+        head = p.read_text(encoding="utf-8")[:600]
+        assert "Apache License, Version 2.0" in head, str(p)
+        assert "Copyright 2026 A2O Labs" in head, str(p)
+    for ext in ("*.sv", "*.tla"):
         for p in sorted(src_root.rglob(ext)):
-            assert "SPDX-License-Identifier: Apache-2.0" in p.read_text(encoding="utf-8")[:300], (
-                str(p)
-            )
+            head = p.read_text(encoding="utf-8")[:300]
+            assert "SPDX-License-Identifier: Apache-2.0" in head, str(p)
+            assert "Copyright 2026 A2O Labs" in head, str(p)
+    for p in sorted((src_root / "rtl").glob("*.sv")):
+        assert "lint_off" not in p.read_text(encoding="utf-8"), str(p)
+    for p in sorted((ROOT / "tb").glob("*.cpp")):
+        head = p.read_text(encoding="utf-8")[:300]
+        assert "SPDX-License-Identifier: Apache-2.0" in head, str(p)
+        assert "Copyright 2026 A2O Labs" in head, str(p)
 
-    # Scan docs and sources for banned internal lab codenames
-    ban_pat = re.compile(
-        r"\b(job[\s_-]?e|rsiloop|scratchpad|loop-exec|deputy-global|globaldesk|helios)\b",
-        re.IGNORECASE,
+    # Full forbidden-term hygiene scan across ALL tracked repo files (including .github/)
+    ban_terms = (
+        r"job[\s_-]?e\b",
+        r"stage[\s_-]?1p5",
+        r"stage[\s_-]?1\.5",
+        r"stage[\s_-]?0\b",
+        r"stage[\s_-]?1\b",
+        "rsi" + "loop",
+        "loop-" + "exec",
+        "global" + "desk",
+        "deputy-" + "global",
+        r"\bru" + r"ling\b",
+        "kill-" + "gate",
+        r"usd\s*0\." + "00",
+        "budget_" + "usd",
+        "scratch" + "pad",
+        r"zipsr-adamw\s+" + "authors",
+        "<nix" + "pkgs>",
+        "/" + "home/",
+        "/" + "nix/" + "store",
     )
+    ban_pat = re.compile("(" + "|".join(ban_terms) + ")", re.IGNORECASE)
     hits: list[str] = []
     for p in sorted(ROOT.rglob("*")):
-        if not p.is_file() or p.name in ("a2o_checkpatch.py", "A2O_LINUX_ENGINEERING_STANDARD.md"):
+        if not p.is_file() or p == Path(__file__).resolve():
             continue
-        if any(part.startswith(".git") or part == "__pycache__" for part in p.parts):
+        if p.name in ("a2o_checkpatch.py", "A2O_LINUX_ENGINEERING_STANDARD.md"):
             continue
-        if p == Path(__file__).resolve():
+        if any(part == ".git" or part == "__pycache__" for part in p.parts):
             continue
         if p.suffix in (
             ".py",
@@ -86,6 +112,7 @@ def test_apache_headers_and_zero_internal_codenames() -> None:
             ".sby",
             ".tla",
             ".cpp",
+            ".sh",
             ".md",
             ".yml",
             ".yaml",
@@ -95,6 +122,7 @@ def test_apache_headers_and_zero_internal_codenames() -> None:
             ".json",
         ):
             txt = p.read_text(encoding="utf-8", errors="ignore")
-            if ban_pat.search(txt):
-                hits.append(str(p.relative_to(ROOT)))
-    assert not hits, f"Internal codename leakage found in: {hits}"
+            m = ban_pat.search(txt)
+            if m is not None:
+                hits.append(f"{p.relative_to(ROOT)}:{m.group(0)}")
+    assert not hits, f"Forbidden string leakage found: {hits}"

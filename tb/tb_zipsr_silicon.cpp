@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+// Copyright 2026 A2O Labs
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -45,7 +45,8 @@ int main(int argc, char** argv) {
         Vword392_packer pk;
         Vword392_unpacker up;
         pk.clk = 0; pk.rst_n = 0; pk.in_valid = 0; pk.out_ready = 1;
-        up.clk = 0; up.rst_n = 0; up.in_valid = 0;
+        pk.in_scale_passthrough_en = 0; pk.in_scale_byte = 0;
+        up.clk = 0; up.rst_n = 0; up.in_valid = 0; up.out_ready = 1;
         pk.eval(); up.eval();
 
         std::ifstream fin(dir + "/word392_in.bin", std::ios::binary);

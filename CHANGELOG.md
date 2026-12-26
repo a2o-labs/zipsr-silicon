@@ -8,22 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-12-27
 
 ### Added
-- **0-DSP SystemVerilog RTL (`src/zipsr_silicon/rtl/`, 9 modules, Apache-2.0)**:
-  - `word392_packer.sv`, `word392_unpacker.sv`: exact 392-bit (49 B / 16 params) masterless wide-word streaming packer/unpacker with 8-beat atomic block-128 dual FP32 scale framing (`23.4375%` SRAM saving vs 512-bit padding).
-  - `bf16_sr_unit.sv`: combinational IEEE-754-safe BF16 stochastic rounding (`rem16 > rand16`) preserving `±0`, `±Inf`, signaling/quiet `±NaN`, and nonzero subnormals without flushing to zero.
+- **0-DSP SystemVerilog RTL (`src/zipsr_silicon/rtl/`, 9 modules, Apache-2.0, zero-waiver `-Wall` lint-clean)**:
+  - `word392_packer.sv`, `word392_unpacker.sv`: exact 392-bit (49 B / 16 params) masterless wide-word streaming packer/unpacker with full ready/valid backpressure (`out_ready`), aligned `out_beat_idx`/`out_scale_byte`, shared `pack_nibbles64` datapath, and in-place scale passthrough + 8-beat atomic block-128 commit (`23.4375%` SRAM saving vs 512-bit padding).
+  - `bf16_sr_unit.sv`: combinational IEEE-754-safe BF16 stochastic rounding (`rem16 > rand16`) preserving `±0`, `±Inf`, signaling/quiet `±NaN`, subnormals without silent flush, and IEEE overflow from max normal to `±Inf`.
   - `dyn4_sr_divfree.sv`: division-free shift-add 4-bit preconditioner-space stochastic rounding comparator (`0` `$mul`/`$div`/`$mod`, `0` DSP).
-  - `prng_arx_zero_mult.sv`, `prng_wang_hash32.sv`: counter-based shift-add hash PRNGs avoiding 15-bit adjacent-lane LFSR aliasing.
-  - `zipsr_sr_top.sv`: integrated streaming BF16 SR + PRNG + 392-bit packer pipeline.
-  - `nearsram_checkerboard_ctrl.sv`: 2D 16x16 (256-bank) XOR-skewed checkerboard `1R1W` BRAM bank mapper and conflict telemetry controller.
-  - `nearsram_zipsr_hardip_top.sv`: structural Near-SRAM Optimizer Hard-IP top-level wrapper (Verilator `-Wall` lint-clean and Yosys `0-DSP` verified).
-- **Formal Verification & C++ Testbench Assets (`src/zipsr_silicon/formal/`, `src/zipsr_silicon/tb/`)**:
-  - SymbiYosys proofs (`bf16_sr_formal.sby`, `packer_formal.sby`, `miter_replay.sby`), TLA+ specification (`ZipSRSilicon.tla`), Z3 SMT proof suite (`zipsr_silicon.eda.z3_proofs`), and Verilator C++ testbenches (`tb_zipsr_silicon.cpp`, `tb_nearsram_checkerboard.cpp`).
-- **Pure Python/NumPy Reference & Architecture Models (zero mandatory EDA dependencies)**:
-  - `zipsr_silicon.core`: bit-exact golden references (`word392`, `bf16_sr`, `dyn4_sr`, `prng`).
-  - `zipsr_silicon.models`: cycle-accurate 16x16 checkerboard `1R1W` BRAM simulator (with positive and negative controls), on-chip SRAM capacity model (`3.0625 B/p` streaming vs `5.0625 B/p` resident-BF16-grad worst-case), and LPDDR5X vs HBM3/HBM3E Roofline + Amdahl boundary model.
-  - `zipsr_silicon.eda`: `importlib.resources` asset locator and optional EDA runner (`verilator`, `yosys`, `sby`, `z3`, `tlc`) with graceful JSON skip when tools are absent.
-- **Dual Console Entrypoints**:
-  - `zipsr-silicon-sim`: pure Python/NumPy simulator (`--selftest`, `word392`, `bf16-sr`, `dyn4-sr`, `prng`, `checkerboard`, `sram-capacity`, `roofline`).
-  - `zipsr-silicon-verify`: optional EDA/formal verifier (`--probe`, `--lint`, `--yosys`, `--sby`, `--z3`, `--tlc`, `--all`).
+  - `prng_arx_zero_mult.sv`, `prng_wang_hash32.sv`: counter-based shift-add hash PRNGs avoiding 15-bit adjacent-lane LFSR aliasing, with asymmetric golden-ratio addition chain in `prng_wang_hash32.sv` eliminating diagonal and transpose collisions.
+  - `zipsr_sr_top.sv`: integrated streaming BF16 SR + PRNG + 392-bit packer slice exposing high 16-bit `rand16_aux_out` (`hash32[31:16]`) as an independent PRNG domain for `dyn4_sr_divfree`.
+  - `nearsram_checkerboard_ctrl.sv`: 2D 16x16 (256-bank) XOR-skewed checkerboard `1R1W` BRAM bank mapper with `tile4x4_unaligned` 4-word alignment guard and conflict telemetry.
+  - `nearsram_zipsr_hardip_top.sv`: dual-mode (Mode 0 in-place scale passthrough + Mode 1 8-beat block-128 FIFO scale reassembly/override) Near-SRAM Optimizer Hard-IP slice with full end-to-end `bram_rd_ready` backpressure and 1-cycle aligned SR metadata registers.
+- **Formal Verification & Source/Sdist Testbench Assets (`src/zipsr_silicon/formal/`, `tb/`, `scripts/`)**:
+  - SymbiYosys proofs (`bf16_sr_formal.sby`, `packer_formal.sby` depth 20 across all 8 beats, `miter_replay.sby`), TLA+ specification (`ZipSRSilicon.tla`) + portable `scripts/check_tla.sh`, Z3 SMT proof suite (`zipsr_silicon.eda.z3_proofs` incl. diagonal/transpose asymmetry), `scripts/run_rtl_formal_mutants.py` (`12` exact-label RTL/SBY/Z3/Yosys mutants + `10` TLA+ mutants = `22/22`), and 3 Verilator C++ testbenches (`tb_zipsr_silicon.cpp`, `tb_nearsram_checkerboard.cpp`, `tb_nearsram_hardip_top.cpp` in source repo and sdist only, excluded from wheels).
+- **Zero-Dependency Pure Python Stdlib Reference & Simulators (`dependencies = []`)**:
+  - `zipsr_silicon.core`: `word392.py`, `bf16_sr.py`, `dyn4_sr.py`, `prng.py`, `golden_ref.py`.
+  - `zipsr_silicon.sim`: `checkerboard_bram.py`, `sram_capacity.py` (apples-to-apples `5.2245x` / `4.5714x` / `3.1605x` resident multipliers + separate `3.4462x` external traffic compression, binary `sram_mib`), `roofline.py` (byte-conserving `LPDDR5X-8533` vs `HBM3`/`HBM3E` Roofline with on-chip AdamW baseline parity and 3 explicit ZipSR regimes).
+  - `zipsr_silicon.eda`: `importlib.resources` read-only asset locator and optional EDA runner (`verilator`, `yosys` with `$_SDFF` + `-noiopad`, `sby`, `z3`, `tlc`) with graceful JSON skip.
+- **Dual Console Entrypoints + Module Execution**:
+  - `python -m zipsr_silicon --selftest` / `zipsr-silicon-sim` and `zipsr-silicon-verify`.
 - **Engineering Governance**:
-  - Frozen `docs/PUBLIC_ABI.json`, `scripts/a2o_checkpatch.py --strict` (`total=0`), `scripts/check_github_actions_pins.py`, `scripts/check_version_sync.py`, and 6 strictly 40-hex SHA-pinned GitHub Actions workflows.
+  - Frozen `docs/PUBLIC_ABI.json`, `scripts/a2o_checkpatch.py --strict` (`total=0`), `scripts/check_github_actions_pins.py`, `scripts/check_version_sync.py`, separated `tests/cpu/` vs `tests/eda/`, and 6 strictly 40-hex SHA-pinned GitHub Actions workflows (including Ubuntu `yosys + verilator + z3` CI job).

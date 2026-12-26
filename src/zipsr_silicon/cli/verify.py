@@ -1,4 +1,4 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# Copyright 2026 A2O Labs
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -51,7 +51,7 @@ def _selected_checks(args: argparse.Namespace) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entrypoint for ``zipsr-silicon-verify``."""
+    """CLI entrypoint for `zipsr-silicon-verify`."""
     args = _build_parser().parse_args(argv)
     checks = _selected_checks(args)
     if args.probe or not checks:

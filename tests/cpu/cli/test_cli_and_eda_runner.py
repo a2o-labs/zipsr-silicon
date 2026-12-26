@@ -1,11 +1,16 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 A2O Labs
 # Licensed under the Apache License, Version 2.0 (the "License"); see LICENSE for details.
-"""Tests for CLI entrypoints, packaged asset manifest, and graceful-skip EDA runner."""
+"""Tests for pure-stdlib CLI entrypoints, packaged asset manifest, and graceful-skip EDA runner."""
 
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -15,14 +20,14 @@ from zipsr_silicon.eda import runner as eda_runner
 from zipsr_silicon.eda import z3_proofs as eda_z3
 
 
-def test_packaged_assets_complete() -> None:
+def test_packaged_assets_complete_and_zero_cpp_in_package() -> None:
     assets = eda_runner.list_packaged_assets()
+    assert set(assets.keys()) == {"rtl", "formal"}
     assert len(assets["rtl"]) == 9
     assert len(assets["formal"]) == 7
-    assert len(assets["tb"]) == 2
     assert "nearsram_zipsr_hardip_top.sv" in assets["rtl"]
     assert "ZipSRSilicon.tla" in assets["formal"]
-    assert "tb_nearsram_checkerboard.cpp" in assets["tb"]
+    assert all(not f.endswith(".cpp") for vals in assets.values() for f in vals)
 
 
 @pytest.mark.parametrize(
@@ -48,12 +53,27 @@ def test_sim_cli_subcommands_pure_cpu(
     assert isinstance(payload, dict)
 
 
+def test_python_module_selftest_entrypoint() -> None:
+    src_dir = Path(__file__).resolve().parents[3] / "src"
+    env = {**os.environ, "PYTHONPATH": str(src_dir)}
+    proc = subprocess.run(
+        [sys.executable, "-B", "-m", "zipsr_silicon", "--selftest"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert json.loads(proc.stdout)["ok"] is True
+
+
 def test_verify_cli_graceful_skip_when_eda_absent(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.setattr(shutil, "which", lambda _name: None)
     monkeypatch.setattr(eda_z3, "_import_z3", lambda: None)
+    monkeypatch.delenv("TLA2TOOLS_JAR", raising=False)
 
     rc_probe = verify_cli.main(["--probe"])
     assert rc_probe == 0

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 A2O Labs
 # Licensed under the Apache License, Version 2.0 (the "License"); see LICENSE for details.
 """Verify version consistency across `pyproject.toml`, `__init__.py`, and `CITATION.cff`."""
 

@@ -10,6 +10,7 @@
 /scripts/                           @a2o-labs/maintainers
 /docs/PUBLIC_ABI.json               @a2o-labs/maintainers
 /src/zipsr_silicon/core/            @a2o-labs/maintainers
+/src/zipsr_silicon/sim/             @a2o-labs/maintainers
 /src/zipsr_silicon/rtl/             @a2o-labs/maintainers
 /src/zipsr_silicon/formal/          @a2o-labs/maintainers
-/src/zipsr_silicon/tb/              @a2o-labs/maintainers
+/tb/                                @a2o-labs/maintainers

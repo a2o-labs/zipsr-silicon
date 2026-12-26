@@ -4,19 +4,20 @@
           - "src/zipsr_silicon/core/**"
           - "tests/cpu/core/**"
 
-"area:models":
+"area:sim":
   - changed-files:
       - any-glob-to-any-file:
-          - "src/zipsr_silicon/models/**"
-          - "tests/cpu/models/**"
+          - "src/zipsr_silicon/sim/**"
+          - "tests/cpu/sim/**"
 
 "area:rtl-formal":
   - changed-files:
       - any-glob-to-any-file:
           - "src/zipsr_silicon/rtl/**"
           - "src/zipsr_silicon/formal/**"
-          - "src/zipsr_silicon/tb/**"
+          - "tb/**"
           - "src/zipsr_silicon/eda/**"
+          - "tests/eda/**"
 
 "area:cli":
   - changed-files:

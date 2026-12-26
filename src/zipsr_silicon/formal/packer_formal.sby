@@ -1,9 +1,10 @@
 [options]
 mode bmc
-depth 14
+depth 20
+aigsmt z3
 
 [engines]
-smtbmc z3
+abc bmc3
 
 [script]
 read_verilog -formal -sv word392_packer.sv packer_formal.sv

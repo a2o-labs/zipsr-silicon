@@ -1,5 +1,5 @@
 \* SPDX-License-Identifier: Apache-2.0
-\* Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+\* Copyright 2026 A2O Labs
 -------------------------- MODULE ZipSRSilicon --------------------------
 EXTENDS Naturals, Integers, FiniteSets
 

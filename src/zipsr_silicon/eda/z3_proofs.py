@@ -1,4 +1,4 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# Copyright 2026 A2O Labs
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -11,14 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Optional Z3 SMT formal proofs for BF16 SR unbiasedness, specials, and PRNG non-aliasing."""
+"""Optional Z3 SMT formal proofs for BF16 SR unbiasedness, specials, and PRNG asymmetry."""
 
 from __future__ import annotations
 
 import time
 from typing import Any
 
-from zipsr_silicon.core.prng import wang_hash32_sr_u16
+from zipsr_silicon.core.prng import verify_wang_asymmetry, wang_hash32_sr_u16
 
 
 def _import_z3() -> Any | None:
@@ -205,8 +205,52 @@ def _find_lfsr30_joint_witness(z3: Any) -> tuple[bool, int]:
     return wit_sat, (solver.model()[reg30].as_long() if wit_sat else 0)
 
 
+def _wang32_z3(z3: Any, x: Any) -> Any:
+    v = (x ^ z3.BitVecVal(61, 32)) ^ z3.LShR(x, 16)
+    v = v + (v << 3)
+    v = v ^ z3.LShR(v, 4)
+    v = v * z3.BitVecVal(0x27D4EB2D, 32)
+    return v ^ z3.LShR(v, 15)
+
+
+def _wang_hash32_z3(z3: Any, seed: Any, step: Any, lane: Any) -> Any:
+    step_mix = _wang32_z3(z3, step + seed + z3.BitVecVal(0x9E3779B9, 32))
+    return _wang32_z3(z3, (lane ^ z3.BitVecVal(0xA5A5A5A5, 32)) + step_mix)
+
+
+def _prove_wang_diag_and_transpose(z3: Any) -> tuple[bool, bool]:
+    seed_bad = z3.BitVecVal(0x42424242, 32)
+    k = z3.BitVec("k", 32)
+    s_diag = z3.Solver()
+    s_diag.add(
+        k == z3.BitVecVal(1, 32),
+        _wang_hash32_z3(z3, seed_bad, k, k)
+        != _wang_hash32_z3(z3, seed_bad, z3.BitVecVal(0, 32), z3.BitVecVal(0, 32)),
+    )
+    s_tr = z3.Solver()
+    s_tr.add(
+        _wang_hash32_z3(z3, seed_bad, z3.BitVecVal(1, 32), z3.BitVecVal(2, 32))
+        != _wang_hash32_z3(z3, seed_bad, z3.BitVecVal(2, 32), z3.BitVecVal(1, 32))
+    )
+    return bool(s_diag.check() == z3.sat), bool(s_tr.check() == z3.sat)
+
+
+def prove_wang_asymmetry_z3(z3: Any) -> dict[str, Any]:
+    """Prove asymmetric `prng_wang_hash32` breaks seed=0x42424242 diagonal & transpose collapse."""
+    t0 = time.perf_counter()
+    diag_not_const, transpose_asym = _prove_wang_diag_and_transpose(z3)
+    emp = verify_wang_asymmetry(seed=0x42424242, n=64)
+    return {
+        "ok": diag_not_const and transpose_asym and emp["all_pass"],
+        "diagonal_non_constant_sat": diag_not_const,
+        "transpose_asymmetric_sat": transpose_asym,
+        "empirical_64x64": emp,
+        "runtime_s": round(time.perf_counter() - t0, 4),
+    }
+
+
 def prove_lfsr_shift1_alias_rejection(z3: Any) -> dict[str, Any]:
-    """Prove 30/32-bit shift-1 LFSR 15-bit aliasing vs counter-based wang_hash32 non-aliasing."""
+    """Prove 30/32-bit shift-1 LFSR 15-bit aliasing vs asymmetric `wang_hash32` non-aliasing."""
     t0 = time.perf_counter()
     a30 = _prove_lfsr_width(z3, 30)
     a32 = _prove_lfsr_width(z3, 32)
@@ -231,19 +275,20 @@ def prove_lfsr_shift1_alias_rejection(z3: Any) -> dict[str, Any]:
 
 
 def run_all_z3_proofs() -> dict[str, Any]:
-    """Run all Z3 proofs when ``z3-solver`` is installed, or return a clean skip report."""
+    """Run all Z3 proofs when `z3-solver` is installed, or return a clean skip report."""
     z3 = _import_z3()
     if z3 is None:
         return {
             "tool": "z3-solver",
             "status": "skipped",
             "ok": True,
-            "reason": "z3-solver Python package not installed; install zipsr-silicon[eda]",
+            "reason": "z3-solver Python package not installed; install zipsr-silicon[formal]",
         }
     unbiased = prove_unbiasedness_and_neg_ge(z3)
     specials = prove_special_values(z3)
     lfsr = prove_lfsr_shift1_alias_rejection(z3)
-    all_pass = bool(unbiased["ok"] and specials["ok"] and lfsr["ok"])
+    wang_asym = prove_wang_asymmetry_z3(z3)
+    all_pass = bool(unbiased["ok"] and specials["ok"] and lfsr["ok"] and wang_asym["ok"])
     return {
         "tool": "z3-solver",
         "status": "passed" if all_pass else "failed",
@@ -252,5 +297,6 @@ def run_all_z3_proofs() -> dict[str, Any]:
         "unbiasedness_and_neg_ge": unbiased,
         "special_values": specials,
         "lfsr_alias_rejection": lfsr,
+        "wang_asymmetry": wang_asym,
         "all_pass": all_pass,
     }

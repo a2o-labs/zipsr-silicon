@@ -203,11 +203,19 @@ jobs:
               head = p.read_text(encoding="utf-8")[:600]
               if "Apache License, Version 2.0" not in head:
                   missing_hdr.append(str(p))
-          for ext in ("*.sv", "*.tla", "*.cpp"):
+          for ext in ("*.sv", "*.tla"):
               for p in sorted(pathlib.Path("src/zipsr_silicon").rglob(ext)):
                   head = p.read_text(encoding="utf-8")[:300]
-                  if "SPDX-License-Identifier: Apache-2.0" not in head:
+                  if "SPDX-License-Identifier: Apache-2.0" not in head or "Copyright 2026 A2O Labs" not in head:
                       missing_hdr.append(str(p))
+          for p in sorted(pathlib.Path("tb").glob("*.cpp")):
+              head = p.read_text(encoding="utf-8")[:300]
+              if "SPDX-License-Identifier: Apache-2.0" not in head or "Copyright 2026 A2O Labs" not in head:
+                  missing_hdr.append(str(p))
+          for p in sorted(pathlib.Path("scripts").glob("*.sh")):
+              head = p.read_text(encoding="utf-8")[:300]
+              if "SPDX-License-Identifier: Apache-2.0" not in head or "Copyright 2026 A2O Labs" not in head:
+                  missing_hdr.append(str(p))
           if missing_hdr:
               print(f"HEADER_FAIL: missing Apache-2.0 header: {missing_hdr}", file=sys.stderr)
               raise SystemExit(1)

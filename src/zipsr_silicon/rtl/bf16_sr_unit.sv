@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+// Copyright 2026 A2O Labs
 // 0-DSP, 0-div FP32 -> BF16 stochastic rounding (strict `rem16 > rand16`) and RTN unit.
 // Matches zipsr_silicon.core reference contracts bit-for-bit:
 //   - NaN (exp=0xFF, mant!=0): preserve sign + quiet bit (`top16 | 0x0040`), never -NaN -> -Inf
 //   - Inf (exp=0xFF, mant==0): preserve exact `top16` (0x7F80 / 0xFF80)
 //   - Zero (exp=0, mant==0):   preserve exact sign (0x0000 / 0x8000)
 //   - Subnormal (exp=0, mant!=0): NEVER flushed silently; carry unbiasedly into +/-0x0001
+//   - Max finite normal (0x7F7F / 0xFF7F) with carry=1 overflows to +/-Inf (0x7F80 / 0xFF80)
+//     per IEEE-754 rounding semantics (magnitude clamped at 0x7F80, never wraps into NaN).
 //   - RTN tie mode: tie_away_from_zero=0 -> ties_to_even, 1 -> ties_away_from_zero
 
 module bf16_sr_unit (

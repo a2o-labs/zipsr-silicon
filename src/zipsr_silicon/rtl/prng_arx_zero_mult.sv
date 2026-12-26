@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+// Copyright 2026 A2O Labs
 // 0-DSP, 0-mul, 0-div ARX counter-hash matching `zipsr_silicon.core.prng.arx_zero_mult_hash32`.
 // Implements `(step * 0x9E3779B9) mod 2^32` purely by shift-add (zero `*` operators).
 

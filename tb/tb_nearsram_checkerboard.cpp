@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+// Copyright 2026 A2O Labs
 // Verilator cycle-accurate RTL testbench for nearsram_checkerboard_ctrl.sv.
 // Verifies:
 //   1. Positive control (>= 16,384 cycles across ROW, COL_TRANSPOSE, TILE_4X4, STREAM_RMW with 1R1W writeback):
@@ -65,6 +65,11 @@ int main(int argc, char** argv) {
         for (int cyc = 0; cyc < 4096; ++cyc) {
             uint8_t br = static_cast<uint8_t>((cyc * 3 + mode) & 0xF);
             uint8_t bc = static_cast<uint8_t>((cyc * 5 + mode * 7) & 0xF);
+            if (mode == 2) {
+                // Enforce 4-word alignment precondition for MODE_TILE_4X4 positive sweep.
+                br &= 0xCu;
+                bc &= 0xCu;
+            }
             uint16_t rd_addr = static_cast<uint16_t>((cyc + 1) & 0xFFF);
             // In STREAM_RMW (mode 3), deliberately test same-bank 1R1W at distinct tile address (rd_addr != wr_addr)
             uint8_t wbr = (mode == 3) ? br : static_cast<uint8_t>((br + 1) & 0xF);

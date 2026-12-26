@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+// Copyright 2026 A2O Labs
 // 2D 16x16 (256-bank) Checkerboard Dual-Port (1R1W) BRAM Address & Conflict Controller
 // Pure 0-DSP / 0-mul / 0-div combinational XOR bank bijection + beat-framed RMW pipeline tracker.
+//
+// Scope boundary: monitors one 16-lane Read stream + one 16-lane Write stream across the 1R1W
+// 256-bank array (concurrent two-read-stream White/Black GEMM + Optimizer partitioning is
+// modeled separately in `zipsr_silicon.sim.checkerboard_bram`).
 //
 // Mathematical bijection for (r, c) in [0..15] x [0..15]:
 //   bank_y(r, c) = r[3:0]
@@ -11,11 +15,8 @@
 // Proven conflict-free (0 bank conflicts, 0 16-channel bank_x conflicts) across:
 //   mode 0 (ROW):           16 words in same row r, c = 0..15
 //   mode 1 (COL_TRANSPOSE): 16 words in same col c, r = 0..15
-//   mode 2 (TILE_4X4):      4x4 2D tile aligned to 4-word boundaries
+//   mode 2 (TILE_4X4):      4x4 2D tile aligned to 4-word boundaries (base_row[1:0]==0, base_col[1:0]==0)
 //   mode 3 (STREAM_RMW):    16-lane 8-beat block-128 streaming 392-bit RMW (1R1W dual-port)
-//
-// Setting skew_disable=1 switches to naive unskewed mapping (bank_x = c[3:0]) as a
-// hardware negative control so Verilator/formal tests can verify the conflict detector fires.
 
 module nearsram_checkerboard_ctrl #(
     parameter int unsigned ADDR_W = 12
@@ -41,11 +42,12 @@ module nearsram_checkerboard_ctrl #(
     output logic [63:0]          wr_bank_y_flat,
     output logic [63:0]          wr_bank_x_flat,
     output logic [15:0]          wr_color_mask,
-    // Hardware conflict & hazard monitors (must stay 0 under skew_disable=0)
+    // Hardware conflict, alignment & hazard monitors (must stay 0 under valid aligned requests)
     output logic                 rd_bank_conflict,
     output logic                 rd_channel_conflict,
     output logic                 rd_wr_same_bank_hit,
     output logic                 rw_same_addr_hazard,
+    output logic                 tile4x4_unaligned,
     output logic                 checkerboard_dual_issue_ok,
     // Registered block-128 8-beat streaming tracker
     output logic [2:0]           stream_beat_idx,
@@ -160,8 +162,11 @@ module nearsram_checkerboard_ctrl #(
         rd_channel_conflict        = req_valid && chan_hit;
         rd_wr_same_bank_hit        = req_valid && wr_valid && rd_wr_same_bank;
         rw_same_addr_hazard        = req_valid && wr_valid && rw_haz;
-        // True when concurrent 1R + 1W have zero intra-vector bank/channel conflicts and zero R/W hazard
-        checkerboard_dual_issue_ok = (!rd_bank_conflict) && (!rd_channel_conflict) && (!rw_same_addr_hazard);
+        tile4x4_unaligned          = req_valid && (access_mode == MODE_TILE_4X4)
+                                     && ((base_row[1:0] != 2'b00) || (base_col[1:0] != 2'b00));
+        // True when concurrent 1R + 1W have zero bank/channel conflicts, zero R/W hazard, and aligned 4x4 coords
+        checkerboard_dual_issue_ok = (!rd_bank_conflict) && (!rd_channel_conflict)
+                                     && (!rw_same_addr_hazard) && (!tile4x4_unaligned);
     end
 
     // Registered 8-beat block-128 commit & conflict telemetry counters
@@ -175,7 +180,7 @@ module nearsram_checkerboard_ctrl #(
             stream_block_commit <= 1'b0;
             if (req_valid) begin
                 total_beats_issued <= total_beats_issued + 32'd1;
-                if (rd_bank_conflict || rd_channel_conflict || rw_same_addr_hazard) begin
+                if (rd_bank_conflict || rd_channel_conflict || rw_same_addr_hazard || tile4x4_unaligned) begin
                     total_conflicts_seen <= total_conflicts_seen + 32'd1;
                 end
                 if (stream_beat_idx == 3'd7) begin

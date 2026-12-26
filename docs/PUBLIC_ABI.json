@@ -27,20 +27,22 @@
     "pack_word392",
     "run_checkerboard_suite",
     "run_eda_suite",
+    "run_golden_self_check",
     "simulate_step_roofline",
     "sr_divfree_decide",
     "unpack_block128_words",
     "unpack_word392",
     "verify_bijection_16x16",
+    "verify_wang_asymmetry",
     "wang_hash32"
   ],
   "top_level_exports": {
     "HARDWARE_TIERS": {
-      "defining_module": "zipsr_silicon.models.roofline",
+      "defining_module": "zipsr_silicon.sim.roofline",
       "kind": "constant"
     },
     "HardwareTier": {
-      "defining_module": "zipsr_silicon.models.roofline",
+      "defining_module": "zipsr_silicon.sim.roofline",
       "kind": "class",
       "params": [
         {
@@ -68,7 +70,7 @@
           "default_canonical": null
         },
         {
-          "name": "onchip_sram_mb",
+          "name": "onchip_sram_mib",
           "kind": "POSITIONAL_OR_KEYWORD",
           "has_default": false,
           "default_canonical": null
@@ -94,11 +96,11 @@
       ]
     },
     "MODEL_WIDTHS": {
-      "defining_module": "zipsr_silicon.models.roofline",
+      "defining_module": "zipsr_silicon.sim.roofline",
       "kind": "constant"
     },
     "ModelConfig": {
-      "defining_module": "zipsr_silicon.models.roofline",
+      "defining_module": "zipsr_silicon.sim.roofline",
       "kind": "class",
       "params": [
         {
@@ -184,12 +186,12 @@
       ]
     },
     "build_roofline_report": {
-      "defining_module": "zipsr_silicon.models.roofline",
+      "defining_module": "zipsr_silicon.sim.roofline",
       "kind": "function",
       "params": []
     },
     "build_sram_capacity_report": {
-      "defining_module": "zipsr_silicon.models.sram_capacity",
+      "defining_module": "zipsr_silicon.sim.sram_capacity",
       "kind": "function",
       "params": []
     },
@@ -276,7 +278,7 @@
       ]
     },
     "map_bank_xor_checkerboard": {
-      "defining_module": "zipsr_silicon.models.checkerboard",
+      "defining_module": "zipsr_silicon.sim.checkerboard_bram",
       "kind": "function",
       "params": [
         {
@@ -384,7 +386,7 @@
       ]
     },
     "run_checkerboard_suite": {
-      "defining_module": "zipsr_silicon.models.checkerboard",
+      "defining_module": "zipsr_silicon.sim.checkerboard_bram",
       "kind": "function",
       "params": [
         {
@@ -419,8 +421,26 @@
         }
       ]
     },
+    "run_golden_self_check": {
+      "defining_module": "zipsr_silicon.core.golden_ref",
+      "kind": "function",
+      "params": [
+        {
+          "name": "n_vectors",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "1024"
+        },
+        {
+          "name": "prng_steps",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "512"
+        }
+      ]
+    },
     "simulate_step_roofline": {
-      "defining_module": "zipsr_silicon.models.roofline",
+      "defining_module": "zipsr_silicon.sim.roofline",
       "kind": "function",
       "params": [
         {
@@ -498,9 +518,27 @@
       ]
     },
     "verify_bijection_16x16": {
-      "defining_module": "zipsr_silicon.models.checkerboard",
+      "defining_module": "zipsr_silicon.sim.checkerboard_bram",
       "kind": "function",
       "params": []
+    },
+    "verify_wang_asymmetry": {
+      "defining_module": "zipsr_silicon.core.prng",
+      "kind": "function",
+      "params": [
+        {
+          "name": "seed",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "1111638594"
+        },
+        {
+          "name": "n",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "64"
+        }
+      ]
     },
     "wang_hash32": {
       "defining_module": "zipsr_silicon.core.prng",

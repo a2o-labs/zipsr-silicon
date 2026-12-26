@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+// Copyright 2026 A2O Labs
 // 0-DSP, 0-mul, 0-div iterative shift-add Dyn4 SR decision unit.
 // Decides `(x_num << 16) > (d_span * r16)` with zero `*`, `/`, or `%` operators.
 

@@ -1,4 +1,4 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# Copyright 2026 A2O Labs
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,14 +15,15 @@
 
 Matches `rtl/bf16_sr_unit.sv` bit-for-bit across normals, subnormals, signed zeros,
 infinities, quiet NaNs, and signaling NaNs (never maps `-NaN` to `-Inf`).
+Max finite normal BF16 (`0x7F7F` / `0xFF7F`) carrying `+1` overflows to `±Inf`
+(`0x7F80` / `0xFF80`) per IEEE-754 rounding rules.
 """
 
 from __future__ import annotations
 
 import struct
+from collections.abc import Sequence
 from typing import Any
-
-import numpy as np
 
 
 def f32_to_u32(x: float) -> int:
@@ -83,27 +84,15 @@ def _rtn_carry(rem16: int, top16: int, tie_mode: str) -> int:
     raise ValueError(f"Unsupported tie_mode={tie_mode!r}")
 
 
-def fp32_to_bf16_sr_numpy(fp32_u32: np.ndarray, rand16: np.ndarray) -> np.ndarray:
-    """Vectorized NumPy bit-exact replica of `fp32_to_bf16_sr_u16`."""
-    u = np.asarray(fp32_u32, dtype=np.uint32)
-    top16 = (u >> np.uint32(16)) & np.uint32(0xFFFF)
-    sign16 = top16 & np.uint32(0x8000)
-    exp = (u >> np.uint32(23)) & np.uint32(0xFF)
-    mant23 = u & np.uint32(0x7FFFFF)
-    carry = (u & np.uint32(0xFFFF)) > (np.asarray(rand16, dtype=np.uint32) & np.uint32(0xFFFF))
-    res = sign16 | np.minimum(
-        (top16 & np.uint32(0x7FFF)) + carry.astype(np.uint32), np.uint32(0x7F80)
-    )
-    res = np.where((exp == np.uint32(0)) & (mant23 == np.uint32(0)), sign16, res)
-    res = np.where((exp == np.uint32(0xFF)) & (mant23 == np.uint32(0)), top16, res)
-    res = np.where(
-        (exp == np.uint32(0xFF)) & (mant23 != np.uint32(0)), top16 | np.uint32(0x0040), res
-    )
-    return res.astype(np.uint16)
+def fp32_to_bf16_sr_batch(fp32_u32: Sequence[int], rand16: Sequence[int]) -> list[int]:
+    """Pure-stdlib batch bit-exact wrapper over `fp32_to_bf16_sr_u16`."""
+    if len(fp32_u32) != len(rand16):
+        raise ValueError(f"Length mismatch: {len(fp32_u32)} vs {len(rand16)}")
+    return [fp32_to_bf16_sr_u16(u, r) for u, r in zip(fp32_u32, rand16, strict=True)]
 
 
 def verify_bf16_sr_contracts() -> dict[str, Any]:
-    """Verify exact special-value handling, subnormal preservation, and RTN tie modes."""
+    """Verify exact special-value handling, subnormal preservation, overflow, and RTN tie modes."""
     neg_nan = fp32_to_bf16_sr_u16(0xFFC01234, 0xFFFF)
     neg_snan = fp32_to_bf16_sr_u16(0xFF800001, 0x0000)
     checks = {
@@ -113,6 +102,8 @@ def verify_bf16_sr_contracts() -> dict[str, Any]:
         "neg_inf_exact": fp32_to_bf16_sr_u16(0xFF800000, 0xFFFF) == 0xFF80,
         "pos_zero_exact": fp32_to_bf16_sr_u16(0x00000000, 0x0000) == 0x0000,
         "neg_zero_exact": fp32_to_bf16_sr_u16(0x80000000, 0x0000) == 0x8000,
+        "max_normal_overflow_pos_inf": fp32_to_bf16_sr_u16(0x7F7FFFFF, 0x0000) == 0x7F80,
+        "max_normal_overflow_neg_inf": fp32_to_bf16_sr_u16(0xFF7FFFFF, 0x0000) == 0xFF80,
         "subnormal_neg_carry": fp32_to_bf16_sr_u16(0x80004000, 0x0000) == 0x8001,
         "subnormal_neg_hold": fp32_to_bf16_sr_u16(0x80004000, 0x4000) == 0x8000,
         "subnormal_pos_carry": fp32_to_bf16_sr_u16(0x00008000, 0x7FFF) == 0x0001,

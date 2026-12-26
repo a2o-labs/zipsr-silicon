@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+// Copyright 2026 A2O Labs
 // SymbiYosys formal wrapper over golden rtl/bf16_sr_unit.sv
 module bf16_sr_formal (
     input logic [31:0] fp32_in,

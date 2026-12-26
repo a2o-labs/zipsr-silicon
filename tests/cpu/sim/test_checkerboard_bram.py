@@ -1,4 +1,5 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 A2O Labs
 # Licensed under the Apache License, Version 2.0 (the "License"); see LICENSE for details.
 """Tests for 16x16 XOR-skewed checkerboard 1R1W BRAM positive and negative controls."""
 
@@ -6,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from zipsr_silicon.models.checkerboard import (
+from zipsr_silicon.sim.checkerboard_bram import (
     map_bank_xor_checkerboard,
     run_checkerboard_suite,
     sim_access_pattern,
@@ -38,6 +39,7 @@ def test_checkerboard_positive_and_negative_controls() -> None:
     assert report["all_pass"] is True
     assert report["positive_all_zero_conflicts"] is True
     assert report["negative_controls_fired"] is True
+    assert "stream_boundary_note" in report["architecture"]
 
     neg = report["negative_controls"]
     assert pytest.approx(neg["col_transpose_unskewed"]["channel_conflict_rate"], abs=1e-6) == 0.9375

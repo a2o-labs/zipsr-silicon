@@ -36,7 +36,7 @@ jobs:
       - name: Build wheel and sdist
         run: uv build --wheel --sdist --out-dir dist/
 
-      - name: Validate distributions with twine check --strict and wheel manifest
+      - name: Validate distributions with twine check --strict and strict wheel/sdist hygiene
         run: |
           set -euo pipefail
           uv venv "${RUNNER_TEMP}/venv-twine"
@@ -44,6 +44,7 @@ jobs:
           "${RUNNER_TEMP}/venv-twine/bin/twine" check --strict dist/*
           "${RUNNER_TEMP}/venv-twine/bin/python" - <<'PY'
           import glob
+          import tarfile
           import zipfile
 
           whls = glob.glob("dist/zipsr_silicon-*.whl")
@@ -54,19 +55,43 @@ jobs:
           formal_sv = [n for n in names if "/formal/" in n and n.endswith(".sv")]
           formal_sby = [n for n in names if "/formal/" in n and n.endswith(".sby")]
           formal_tla = [n for n in names if "/formal/" in n and n.endswith(".tla")]
-          tb_cpp = [n for n in names if "/tb/" in n and n.endswith(".cpp")]
           assert len(rtl) == 9, rtl
           assert len(formal_sv) == 3, formal_sv
           assert len(formal_sby) == 3, formal_sby
           assert len(formal_tla) == 1, formal_tla
-          assert len(tb_cpp) == 2, tb_cpp
           assert any(n.endswith("py.typed") for n in names), names
-          forbidden = [n for n in names if "staging/" in n or n.endswith(("setup.py", "CMakeLists.txt"))]
-          assert not forbidden, f"Forbidden files in wheel: {forbidden}"
-          print("WHEEL_MANIFEST_OK", len(names), "rtl=", len(rtl), "tb=", len(tb_cpp))
+          host_home = "/" + "home/"
+          host_nix = "/" + "nix/" + "store"
+          bad_whl = [
+              n
+              for n in names
+              if n.endswith((".cpp", ".o", ".a", ".mk", "setup.py", "CMakeLists.txt"))
+              or "build_" in n
+              or host_home in n
+              or host_nix in n
+              or "staging/" in n
+          ]
+          assert not bad_whl, f"Forbidden files in wheel: {bad_whl}"
+
+          sdists = glob.glob("dist/zipsr_silicon-*.tar.gz")
+          assert len(sdists) == 1, sdists
+          with tarfile.open(sdists[0], "r:gz") as tf:
+              snames = tf.getnames()
+          tb_cpp = [n for n in snames if "/tb/" in n and n.endswith(".cpp")]
+          assert len(tb_cpp) == 3, tb_cpp
+          bad_sdist = [
+              n
+              for n in snames
+              if n.endswith((".o", ".a", ".mk"))
+              or "build_" in n
+              or host_home in n
+              or host_nix in n
+          ]
+          assert not bad_sdist, f"Forbidden files in sdist: {bad_sdist}"
+          print("DIST_MANIFEST_OK", "whl=", len(names), "rtl=", len(rtl), "sdist_tb=", len(tb_cpp))
           PY
 
-      - name: Clean-venv -I -B smoke install for wheel and sdist (zero EDA)
+      - name: Clean-venv -I -B smoke install for wheel and sdist (zero third-party deps, zero EDA)
         run: |
           set -euo pipefail
           WHL="$(cd dist && ls zipsr_silicon-*.whl)"
@@ -97,16 +122,16 @@ jobs:
           assert zipsr_silicon.__version__ == im.version("zipsr-silicon"), zipsr_silicon.__version__
           assert ir.files("zipsr_silicon").joinpath("py.typed").is_file()
           assets = zipsr_silicon.list_packaged_assets()
+          assert assets.keys() == {"rtl", "formal"}, assets
           assert len(assets["rtl"]) == 9, assets
           assert len(assets["formal"]) == 7, assets
-          assert len(assets["tb"]) == 2, assets
           abi = json.loads(open(os.environ["ABI_JSON"], encoding="utf-8").read())
           assert sorted(zipsr_silicon.__all__) == abi["top_level_all"], zipsr_silicon.__all__
           for sym in abi["top_level_all"]:
               assert hasattr(zipsr_silicon, sym), sym
           print("PACKAGE_SMOKE_OK", zipsr_silicon.__version__, len(zipsr_silicon.__all__))
           PY
-              "${VENV}/bin/zipsr-silicon-sim" --selftest | "${VENV}/bin/python" -c 'import json, sys; d = json.load(sys.stdin); assert d["ok"] is True, d; print("SIM_SMOKE_OK")'
+              "${VENV}/bin/python" -I -B -m zipsr_silicon --selftest | "${VENV}/bin/python" -c 'import json, sys; d = json.load(sys.stdin); assert d["ok"] is True, d; print("MOD_SELFTEST_OK")'
               "${VENV}/bin/zipsr-silicon-verify" --probe | "${VENV}/bin/python" -c 'import json, sys; d = json.load(sys.stdin); assert d["ok"] is True, d; print("VERIFY_PROBE_OK")'
             )
           done

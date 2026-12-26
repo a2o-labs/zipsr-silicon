@@ -1,4 +1,4 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# Copyright 2026 A2O Labs
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -11,12 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Read-only packaged RTL/formal/TB asset locator and optional external EDA runner."""
+"""Read-only packaged RTL/formal asset locator and optional external EDA runner."""
 
 from __future__ import annotations
 
 import importlib.resources as ir
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -71,6 +72,8 @@ DSP_SUBSTRS: tuple[str, ...] = ("DSP48", "MULT18X18", "MULT9X9", "SB_MAC16", "DS
 _FF_SUBSTRS: tuple[str, ...] = (
     "$DFF",
     "$SDFF",
+    "$_DFF",
+    "$_SDFF",
     "FDRE",
     "FDSE",
     "FDCE",
@@ -88,11 +91,10 @@ def _list_dir_resources(subpkg: str) -> list[str]:
 
 
 def list_packaged_assets() -> dict[str, list[str]]:
-    """List packaged RTL, formal, and C++ testbench files via ``importlib.resources``."""
+    """List wheel-packaged RTL and formal files via `importlib.resources` (zero `.cpp`)."""
     return {
         "rtl": _list_dir_resources("rtl"),
         "formal": _list_dir_resources("formal"),
-        "tb": _list_dir_resources("tb"),
     }
 
 
@@ -120,8 +122,13 @@ def _probe_z3_python() -> str | None:
     return None if z3 is None else str(z3.get_version_string())
 
 
+def _probe_tlc_path() -> str | None:
+    return shutil.which("tlc") or shutil.which("tlasany") or os.environ.get("TLA2TOOLS_JAR")
+
+
 def detect_eda_tools() -> dict[str, Any]:
-    """Detect optional external EDA/formal binaries and Python ``z3-solver``."""
+    """Detect optional external EDA/formal binaries and Python `z3-solver`."""
+    z3_py = _probe_z3_python()
     tools: dict[str, dict[str, Any]] = {
         "verilator": {
             "path": shutil.which("verilator"),
@@ -140,11 +147,11 @@ def detect_eda_tools() -> dict[str, Any]:
             "version": _probe_version("z3", "--version"),
         },
         "z3_python": {
-            "available": _probe_z3_python() is not None,
-            "version": _probe_z3_python(),
+            "available": z3_py is not None,
+            "version": z3_py,
         },
         "tlc": {
-            "path": shutil.which("tlc") or shutil.which("tlc2"),
+            "path": _probe_tlc_path(),
             "version": _probe_version("tlc", "-h") if shutil.which("tlc") else None,
         },
     }
@@ -175,7 +182,7 @@ def _lint_one_module(
 
 
 def run_verilator_lint() -> dict[str, Any]:
-    """Run ``verilator --lint-only -Wall`` on all 9 packaged RTL targets."""
+    """Run zero-waiver `verilator --lint-only -Wall` on all 9 packaged RTL targets."""
     verilator = shutil.which("verilator")
     if verilator is None:
         return _skip_result("verilator", "verilator not found on PATH")
@@ -229,7 +236,10 @@ def _audit_yosys_module(
     flows = (
         ("pre_techmap_rtl", f"{read_cmd}; hierarchy -check -top {top}; proc; opt"),
         ("generic_synth", f"{read_cmd}; hierarchy -check -top {top}; synth -top {top}"),
-        ("synth_xilinx", f"{read_cmd}; hierarchy -check -top {top}; synth_xilinx -top {top}"),
+        (
+            "synth_xilinx",
+            f"{read_cmd}; hierarchy -check -top {top}; synth_xilinx -noiopad -top {top}",
+        ),
         ("synth_ecp5", f"{read_cmd}; hierarchy -check -top {top}; synth_ecp5 -top {top}"),
     )
     return {
@@ -255,7 +265,7 @@ def _collect_yosys_flows(yosys: str, root: Path) -> dict[str, list[dict[str, Any
 
 
 def run_yosys_audit() -> dict[str, Any]:
-    """Run Yosys 0-DSP / 0-``$mul/$div/$mod`` audit across all 9 packaged RTL modules."""
+    """Run Yosys 0-DSP / 0-`$mul/$div/$mod` audit across all 9 packaged RTL modules."""
     yosys = shutil.which("yosys")
     if yosys is None:
         return _skip_result("yosys", "yosys not found on PATH")
@@ -278,6 +288,10 @@ def run_yosys_audit() -> dict[str, Any]:
         "status": "passed" if all_ok else "failed",
         "ok": all_ok,
         "physical_pnr_ppa_status": "NOT_CLAIMED (cell/LUT/FF/0-DSP counts only; no PDK/PnR)",
+        "synthesis_scope": (
+            "16-lane checkerboard controller + single-channel 0-DSP quantization/pack slice "
+            "(excludes external 49.0 MiB SRAM macro and host momentum arithmetic)."
+        ),
         "module_count": len(RTL_MODULES),
         "zero_mul_div_mod_pass": zero_mul,
         "zero_dsp_pass": zero_dsp,
@@ -286,7 +300,7 @@ def run_yosys_audit() -> dict[str, Any]:
 
 
 def run_sby_formal() -> dict[str, Any]:
-    """Run SymbiYosys formal proofs (``bf16_sr_formal``, ``packer_formal``, ``miter_replay``)."""
+    """Run SymbiYosys formal proofs (`bf16_sr_formal`, `packer_formal`, `miter_replay`)."""
     sby = shutil.which("sby")
     if sby is None or shutil.which("yosys") is None or shutil.which("z3") is None:
         return _skip_result("sby", "requires sby, yosys, and z3 binaries on PATH")
@@ -321,19 +335,19 @@ def run_sby_formal() -> dict[str, Any]:
 
 
 def run_tlc_syntax_check() -> dict[str, Any]:
-    """Check ``ZipSRSilicon.tla`` syntax with TLA+ ``sany`` / ``tlc`` if available."""
-    sany = shutil.which("sany")
-    if sany is None:
-        return _skip_result("tlc", "TLA+ sany/tlc not found on PATH")
+    """Check `ZipSRSilicon.tla` syntax with `tlasany` (PATH) or `TLA2TOOLS_JAR` in a temp dir."""
+    sany = shutil.which("tlasany") or shutil.which("sany")
+    jar = os.environ.get("TLA2TOOLS_JAR")
+    java = shutil.which("java")
+    if sany is not None:
+        cmd = [sany, "ZipSRSilicon.tla"]
+    elif jar and Path(jar).is_file() and java is not None:
+        cmd = [java, "-cp", jar, "tla2sany.SANY", "ZipSRSilicon.tla"]
+    else:
+        return _skip_result("tlc", "TLA+ tlasany/TLA2TOOLS_JAR not found")
     with tempfile.TemporaryDirectory(prefix="zipsr_tla_") as tmp:
         formal_dir = _stage_subdir("formal", Path(tmp))
-        proc = subprocess.run(
-            [sany, "ZipSRSilicon.tla"],
-            cwd=formal_dir,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        proc = subprocess.run(cmd, cwd=formal_dir, capture_output=True, text=True, check=False)
     ok = proc.returncode == 0
     return {
         "tool": "tlc",

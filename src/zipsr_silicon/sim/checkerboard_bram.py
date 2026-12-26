@@ -1,4 +1,4 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# Copyright 2026 A2O Labs
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -11,7 +11,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""2D 16x16 XOR-skewed checkerboard dual-port (1R1W) BRAM conflict simulator."""
+"""2D 16x16 XOR-skewed checkerboard dual-port (1R1W) BRAM conflict simulator.
+
+Scope note:
+  - `sim_concurrent_checkerboard_dual_issue` models TWO concurrent 16-bank read streams
+    (White-bank GEMM read + Black-bank Optimizer 1R1W RMW on even-aligned 2-row pairs).
+  - By contrast, RTL `rtl/nearsram_checkerboard_ctrl.sv` monitors ONE 16-lane read stream
+    plus ONE 16-lane write stream across the 256-bank 1R1W array, plus 4-word `TILE_4X4`
+    alignment enforcement (`base_row[1:0] == 0 && base_col[1:0] == 0`).
+"""
 
 from __future__ import annotations
 
@@ -41,13 +49,7 @@ def map_bank_xor_checkerboard(
     c: int,
     skew_disable: bool = False,
 ) -> tuple[int, int, int]:
-    """Map logical ``(r, c)`` in a 16x16 macro-tile to ``(bank_y, bank_x, color)``.
-
-    Matches ``rtl/nearsram_checkerboard_ctrl.sv`` bit-for-bit:
-      ``bank_y = r & 0xF``
-      ``bank_x = (((r & 3) ^ ((c >> 2) & 3)) << 2) | ((c & 3) ^ ((r >> 2) & 3))``
-      ``color  = (r ^ c) & 1`` (0 = White, 1 = Black)
-    """
+    """Map logical `(r, c)` in a 16x16 macro-tile to `(bank_y, bank_x, color)`."""
     r4 = r & 0xF
     c4 = c & 0xF
     if skew_disable:
@@ -89,7 +91,7 @@ def _collect_bijection_sets() -> tuple[set[_BankKey], set[_BankKey], set[_BankKe
 
 
 def verify_bijection_16x16() -> dict[str, Any]:
-    """Exhaustively prove ``(bank_y, bank_x)`` is a 256-bank bijection with 128/128 color balance."""
+    """Exhaustively prove `(bank_y, bank_x)` is a 256-bank bijection with 128/128 balance."""
     seen, white, black, row_ok = _collect_bijection_sets()
     col_ok = all(
         len({map_bank_xor_checkerboard(r, c)[1] for r in range(16)}) == 16 for c in range(16)
@@ -151,7 +153,7 @@ def sim_access_pattern(
     n_cycles: int,
     skew_disable: bool = False,
 ) -> dict[str, Any]:
-    """Simulate ``n_cycles`` of 16-wide vector reads on the 16x16 BRAM array."""
+    """Simulate `n_cycles` of 16-wide vector reads on the 16x16 BRAM array."""
     total_lane_ops = n_cycles * 16
     bank_conflicts = 0
     channel_conflicts = 0
@@ -423,7 +425,7 @@ def sim_concurrent_checkerboard_dual_issue(
     n_cycles: int = 10240,
     enable_checkerboard_partition: bool = True,
 ) -> dict[str, Any]:
-    """Simulate concurrent Systolic GEMM read + Near-SRAM Optimizer RMW across 256 banks."""
+    """Simulate two-read-stream GEMM (White) + Optimizer RMW (Black) across 256 banks."""
     dual_read_conflicts = 0
     conflict_cycles = 0
     gemm_words = 0
@@ -519,6 +521,11 @@ def run_checkerboard_suite(
             "word_bytes": 49,
             "bank_mapping_formula": (
                 "bank_y = r[3:0]; bank_x = {(r[1:0]^c[3:2]), (c[1:0]^r[3:2])}; color = r[0]^c[0]"
+            ),
+            "stream_boundary_note": (
+                "Python dual_issue models two concurrent read streams (White GEMM + Black Opt "
+                "on even-aligned 2-row pairs); RTL nearsram_checkerboard_ctrl monitors one 16-lane "
+                "read + one 16-lane write 1R1W stream with explicit 4-word TILE_4X4 alignment check."
             ),
             "analytical_bw_gbps_per_ghz_read": bw_read,
             "analytical_bw_gbps_per_ghz_1r1w_total": bw_read * 2.0,

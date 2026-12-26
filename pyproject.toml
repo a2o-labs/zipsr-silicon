@@ -40,9 +40,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
     "Typing :: Typed",
 ]
-dependencies = [
-    "numpy>=1.24",
-]
+dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/a2o-labs/zipsr-silicon"
@@ -56,7 +54,7 @@ zipsr-silicon-sim = "zipsr_silicon.cli.sim:main"
 zipsr-silicon-verify = "zipsr_silicon.cli.verify:main"
 
 [project.optional-dependencies]
-eda = [
+formal = [
     "z3-solver>=4.12",
 ]
 dev = [
@@ -81,7 +79,6 @@ zipsr_silicon = [
     "formal/*.sv",
     "formal/*.sby",
     "formal/*.tla",
-    "tb/*.cpp",
 ]
 
 [tool.pytest.ini_options]
@@ -89,7 +86,7 @@ pythonpath = ["."]
 testpaths = ["tests/cpu"]
 addopts = "-q --strict-markers"
 markers = [
-    "eda: requires external EDA tools (verilator, yosys, sby, z3)",
+    "eda: requires external EDA tools (verilator, yosys, sby, z3, tlc)",
 ]
 
 [tool.ruff]

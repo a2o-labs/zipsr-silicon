@@ -1,4 +1,4 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# Copyright 2026 A2O Labs
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -24,9 +24,11 @@ if TYPE_CHECKING:
     from .core.bf16_sr import fp32_to_bf16_sr_u16 as fp32_to_bf16_sr_u16
     from .core.dyn4_sr import mul_shift_add_u32 as mul_shift_add_u32
     from .core.dyn4_sr import sr_divfree_decide as sr_divfree_decide
+    from .core.golden_ref import run_golden_self_check as run_golden_self_check
     from .core.prng import arx_zero_mult_hash32 as arx_zero_mult_hash32
     from .core.prng import compare_prng_vs_lfsr as compare_prng_vs_lfsr
     from .core.prng import lowbias32 as lowbias32
+    from .core.prng import verify_wang_asymmetry as verify_wang_asymmetry
     from .core.prng import wang_hash32 as wang_hash32
     from .core.word392 import PARAMS_PER_WORD as PARAMS_PER_WORD
     from .core.word392 import SRAM_SAVING_FRAC as SRAM_SAVING_FRAC
@@ -40,24 +42,24 @@ if TYPE_CHECKING:
     from .eda.runner import detect_eda_tools as detect_eda_tools
     from .eda.runner import list_packaged_assets as list_packaged_assets
     from .eda.runner import run_eda_suite as run_eda_suite
-    from .models.checkerboard import map_bank_xor_checkerboard as map_bank_xor_checkerboard
-    from .models.checkerboard import run_checkerboard_suite as run_checkerboard_suite
-    from .models.checkerboard import verify_bijection_16x16 as verify_bijection_16x16
-    from .models.roofline import HARDWARE_TIERS as HARDWARE_TIERS
-    from .models.roofline import MODEL_WIDTHS as MODEL_WIDTHS
-    from .models.roofline import HardwareTier as HardwareTier
-    from .models.roofline import ModelConfig as ModelConfig
-    from .models.roofline import build_roofline_report as build_roofline_report
-    from .models.roofline import simulate_step_roofline as simulate_step_roofline
-    from .models.sram_capacity import build_sram_capacity_report as build_sram_capacity_report
+    from .sim.checkerboard_bram import map_bank_xor_checkerboard as map_bank_xor_checkerboard
+    from .sim.checkerboard_bram import run_checkerboard_suite as run_checkerboard_suite
+    from .sim.checkerboard_bram import verify_bijection_16x16 as verify_bijection_16x16
+    from .sim.roofline import HARDWARE_TIERS as HARDWARE_TIERS
+    from .sim.roofline import MODEL_WIDTHS as MODEL_WIDTHS
+    from .sim.roofline import HardwareTier as HardwareTier
+    from .sim.roofline import ModelConfig as ModelConfig
+    from .sim.roofline import build_roofline_report as build_roofline_report
+    from .sim.roofline import simulate_step_roofline as simulate_step_roofline
+    from .sim.sram_capacity import build_sram_capacity_report as build_sram_capacity_report
 
 __version__ = "0.1.0"
 
 _PUBLIC_EXPORTS: dict[str, tuple[str, str]] = {
-    "HARDWARE_TIERS": (".models.roofline", "HARDWARE_TIERS"),
-    "HardwareTier": (".models.roofline", "HardwareTier"),
-    "MODEL_WIDTHS": (".models.roofline", "MODEL_WIDTHS"),
-    "ModelConfig": (".models.roofline", "ModelConfig"),
+    "HARDWARE_TIERS": (".sim.roofline", "HARDWARE_TIERS"),
+    "HardwareTier": (".sim.roofline", "HardwareTier"),
+    "MODEL_WIDTHS": (".sim.roofline", "MODEL_WIDTHS"),
+    "ModelConfig": (".sim.roofline", "ModelConfig"),
     "PARAMS_PER_WORD": (".core.word392", "PARAMS_PER_WORD"),
     "SRAM_SAVING_FRAC": (".core.word392", "SRAM_SAVING_FRAC"),
     "WORD_BITS": (".core.word392", "WORD_BITS"),
@@ -65,25 +67,27 @@ _PUBLIC_EXPORTS: dict[str, tuple[str, str]] = {
     "WORDS_PER_BLOCK128": (".core.word392", "WORDS_PER_BLOCK128"),
     "arx_zero_mult_hash32": (".core.prng", "arx_zero_mult_hash32"),
     "bf16_u16_to_f32": (".core.bf16_sr", "bf16_u16_to_f32"),
-    "build_roofline_report": (".models.roofline", "build_roofline_report"),
-    "build_sram_capacity_report": (".models.sram_capacity", "build_sram_capacity_report"),
+    "build_roofline_report": (".sim.roofline", "build_roofline_report"),
+    "build_sram_capacity_report": (".sim.sram_capacity", "build_sram_capacity_report"),
     "compare_prng_vs_lfsr": (".core.prng", "compare_prng_vs_lfsr"),
     "detect_eda_tools": (".eda.runner", "detect_eda_tools"),
     "fp32_to_bf16_rtn_u16": (".core.bf16_sr", "fp32_to_bf16_rtn_u16"),
     "fp32_to_bf16_sr_u16": (".core.bf16_sr", "fp32_to_bf16_sr_u16"),
     "list_packaged_assets": (".eda.runner", "list_packaged_assets"),
     "lowbias32": (".core.prng", "lowbias32"),
-    "map_bank_xor_checkerboard": (".models.checkerboard", "map_bank_xor_checkerboard"),
+    "map_bank_xor_checkerboard": (".sim.checkerboard_bram", "map_bank_xor_checkerboard"),
     "mul_shift_add_u32": (".core.dyn4_sr", "mul_shift_add_u32"),
     "pack_block128_words": (".core.word392", "pack_block128_words"),
     "pack_word392": (".core.word392", "pack_word392"),
-    "run_checkerboard_suite": (".models.checkerboard", "run_checkerboard_suite"),
+    "run_checkerboard_suite": (".sim.checkerboard_bram", "run_checkerboard_suite"),
     "run_eda_suite": (".eda.runner", "run_eda_suite"),
-    "simulate_step_roofline": (".models.roofline", "simulate_step_roofline"),
+    "run_golden_self_check": (".core.golden_ref", "run_golden_self_check"),
+    "simulate_step_roofline": (".sim.roofline", "simulate_step_roofline"),
     "sr_divfree_decide": (".core.dyn4_sr", "sr_divfree_decide"),
     "unpack_block128_words": (".core.word392", "unpack_block128_words"),
     "unpack_word392": (".core.word392", "unpack_word392"),
-    "verify_bijection_16x16": (".models.checkerboard", "verify_bijection_16x16"),
+    "verify_bijection_16x16": (".sim.checkerboard_bram", "verify_bijection_16x16"),
+    "verify_wang_asymmetry": (".core.prng", "verify_wang_asymmetry"),
     "wang_hash32": (".core.prng", "wang_hash32"),
 }
 

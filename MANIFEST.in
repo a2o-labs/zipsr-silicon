@@ -1,0 +1,9 @@
+include LICENSE DCO CHANGELOG.md CITATION.cff README.md SECURITY.md CONTRIBUTING.md AI_POLICY.md llms.txt
+include docs/PUBLIC_ABI.json
+recursive-include tb *.cpp
+recursive-include scripts check_tla.sh run_rtl_formal_mutants.py check_version_sync.py check_github_actions_pins.py a2o_checkpatch.py
+prune build*
+prune dist
+prune .pytest_cache
+prune .mypy_cache
+prune .ruff_cache

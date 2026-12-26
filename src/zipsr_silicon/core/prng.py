@@ -1,4 +1,4 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# Copyright 2026 A2O Labs
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -11,23 +11,24 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Counter-hashed 0-DSP PRNGs and lane-correlated LFSR negative control.
+"""Pure-stdlib counter-hashed 0-DSP PRNGs and lane-correlated LFSR negative control.
 
-Matches `rtl/prng_arx_zero_mult.sv` and `rtl/prng_wang_hash32.sv` bit-for-bit,
-and includes a faithful 30/32-bit shift-1 LFSR negative control for cross-lane
-aliasing diagnostics.
+Matches `rtl/prng_arx_zero_mult.sv` and `rtl/prng_wang_hash32.sv` bit-for-bit.
+Public-domain hash constant provenance:
+  - `lowbias32`: Chris Wellons (2018), public-domain / CC0 32-bit integer hash.
+  - `wang32`: Thomas Wang (2007), public-domain 32-bit integer mix (`0x27D4EB2D`).
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import Any
-
-import numpy as np
 
 from zipsr_silicon.core.bf16_sr import bf16_u16_to_f32, fp32_to_bf16_sr_u16, u32_to_f32
 
 _MASK_32: int = 0xFFFFFFFF
+_GOLDEN_RATIO_32: int = 0x9E3779B9
 
 
 def _rotl32(v: int, k: int) -> int:
@@ -36,7 +37,7 @@ def _rotl32(v: int, k: int) -> int:
 
 
 def lowbias32(x: int) -> int:
-    """Exact Wellons `lowbias32` 32-bit bijective integer hash."""
+    """Public-domain Chris Wellons `lowbias32` (2018) 32-bit bijective integer hash."""
     v = x & _MASK_32
     v ^= v >> 16
     v = (v * 0x7FEB352D) & _MASK_32
@@ -48,13 +49,13 @@ def lowbias32(x: int) -> int:
 
 def lowbias32_sr_u16(seed: int, step: int, lane: int) -> int:
     """Counter-hashed independent per-lane 16-bit SR random value via `lowbias32`."""
-    key = (seed ^ lowbias32(lane + 0xA5A5A5A5) ^ ((step * 0x9E3779B9) & _MASK_32)) & _MASK_32
+    key = (seed ^ lowbias32(lane + 0xA5A5A5A5) ^ ((step * _GOLDEN_RATIO_32) & _MASK_32)) & _MASK_32
     return lowbias32(key) & 0xFFFF
 
 
 def arx_zero_mult_hash32(seed: int, step: int, lane: int) -> int:
     """Pure add-rotate-xor (0-DSP, 0-mul, 0-div) hash matching `prng_arx_zero_mult.sv`."""
-    a = (seed + (step * 0x9E3779B9) + ((lane + 1) << 16) + lane) & _MASK_32
+    a = (seed + (step * _GOLDEN_RATIO_32) + ((lane + 1) << 16) + lane) & _MASK_32
     b = (0x243F6A88 ^ ((lane << 13) | (lane << 5) | lane)) & _MASK_32
     for r1, r2 in ((7, 13), (11, 17), (19, 9)):
         a = (a + b) & _MASK_32
@@ -64,6 +65,7 @@ def arx_zero_mult_hash32(seed: int, step: int, lane: int) -> int:
 
 
 def _wang32_core(x: int) -> int:
+    """Public-domain Thomas Wang (2007) 32-bit integer hash core."""
     v = ((x & _MASK_32) ^ 61) ^ ((x & _MASK_32) >> 16)
     v = (v + (v << 3)) & _MASK_32
     v = v ^ (v >> 4)
@@ -72,24 +74,39 @@ def _wang32_core(x: int) -> int:
 
 
 def wang_hash32(seed: int, step: int, lane: int) -> int:
-    """Zero-DSP, zero-rotate counter-hash matching `prng_wang_hash32.sv` bit-for-bit."""
-    s = seed & _MASK_32
-    lane_mix = _wang32_core((lane & _MASK_32) ^ 0xA5A5A5A5)
-    step_mix = _wang32_core((step & _MASK_32) ^ (s >> 1) ^ ((s << 1) & _MASK_32))
-    return _wang32_core(s ^ lane_mix ^ step_mix)
+    """Zero-DSP, zero-rotate asymmetric counter-hash matching `prng_wang_hash32.sv`."""
+    step_mix = _wang32_core((step + seed + _GOLDEN_RATIO_32) & _MASK_32)
+    return _wang32_core((((lane & _MASK_32) ^ 0xA5A5A5A5) + step_mix) & _MASK_32)
 
 
 def wang_hash32_sr_u16(seed: int, step: int, lane: int) -> int:
-    """16-bit SR random slice from `wang_hash32`."""
+    """16-bit SR random slice from asymmetric `wang_hash32`."""
     return wang_hash32(seed, step, lane) & 0xFFFF
 
 
-class LaneCorrelatedLFSR:
-    """30/32-bit shift-1 lane-correlated LFSR negative control.
+def verify_wang_asymmetry(seed: int = 0x42424242, n: int = 64) -> dict[str, Any]:
+    """Verify `wang_hash32` avoids diagonal collapse (step == lane) and transpose collisions."""
+    diag = {wang_hash32(seed, i, i) for i in range(n)}
+    transpose_hits = 0
+    total_pairs = 0
+    for s in range(min(n, 32)):
+        for ln in range(s + 1, min(n, 32)):
+            total_pairs += 1
+            if wang_hash32(seed, s, ln) == wang_hash32(seed, ln, s):
+                transpose_hits += 1
+    ok = len(diag) == n and transpose_hits == 0
+    return {
+        "seed_hex": hex(seed),
+        "diagonal_checked": n,
+        "diagonal_unique": len(diag),
+        "transpose_pairs_checked": total_pairs,
+        "transpose_collisions": transpose_hits,
+        "all_pass": ok,
+    }
 
-    All lanes slice 16 bits from one shared LFSR register shifted by `lane_shift`
-    bits per lane, reproducing inter-lane bit overlap and correlated dropout spikes.
-    """
+
+class LaneCorrelatedLFSR:
+    """30/32-bit shift-1 lane-correlated LFSR negative control."""
 
     def __init__(self, width: int = 30, seed: int = 0x1ACEB00C, lane_shift: int = 1) -> None:
         if width not in (30, 32):
@@ -119,45 +136,55 @@ class LaneCorrelatedLFSR:
         ]
 
 
-def _pearson(xs: np.ndarray, ys: np.ndarray) -> float:
-    dx = xs - xs.mean()
-    dy = ys - ys.mean()
-    denom = float(np.sqrt(np.dot(dx, dx) * np.dot(dy, dy)))
-    return 0.0 if denom == 0.0 else float(np.dot(dx, dy) / denom)
+def _pearson(xs: Sequence[float], ys: Sequence[float]) -> float:
+    n = len(xs)
+    if n == 0:
+        return 0.0
+    mx = sum(xs) / n
+    my = sum(ys) / n
+    num = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True))
+    dx2 = sum((x - mx) * (x - mx) for x in xs)
+    dy2 = sum((y - my) * (y - my) for y in ys)
+    denom = math.sqrt(dx2 * dy2)
+    return 0.0 if denom == 0.0 else num / denom
 
 
-def _compute_stream_corrs(arr: np.ndarray) -> tuple[list[float], list[float]]:
-    n_lanes = int(arr.shape[1])
-    adj = [_pearson(arr[:, idx], arr[:, idx + 1]) for idx in range(min(8, n_lanes - 1))]
-    lag1 = [_pearson(arr[:-1, idx], arr[1:, idx]) for idx in range(min(8, n_lanes))]
+def _compute_stream_corrs(rows: Sequence[Sequence[int]]) -> tuple[list[float], list[float]]:
+    n_lanes = len(rows[0])
+    cols = [[float(row[j]) for row in rows] for j in range(min(9, n_lanes))]
+    adj = [_pearson(cols[idx], cols[idx + 1]) for idx in range(min(8, n_lanes - 1))]
+    lag1 = [_pearson(cols[idx][:-1], cols[idx][1:]) for idx in range(min(8, n_lanes))]
     return adj, lag1
 
 
-def _eval_prng_stream(name: str, rows_u16: Sequence[Sequence[int]]) -> dict[str, Any]:
-    arr = np.asarray(rows_u16, dtype=np.float64)
-    sr_mean = float(
-        np.mean(
-            [
-                bf16_u16_to_f32(fp32_to_bf16_sr_u16(0x3F808000, int(r)))
-                for row in rows_u16
-                for r in row
-            ]
-        )
+def _drop_metrics(rows: Sequence[Sequence[int]]) -> tuple[float, float]:
+    n_steps = len(rows)
+    n_lanes = len(rows[0])
+    drops = sum(1 for row in rows for v in row if v < 6554)
+    joint = sum(
+        1 for row in rows for j in range(n_lanes - 1) if row[j] < 6554 and row[j + 1] < 6554
     )
-    drops = arr < 6554
-    emp_joint = float((drops[:, :-1] & drops[:, 1:]).mean())
-    adj_corrs, lag1_corrs = _compute_stream_corrs(arr)
+    return drops / (n_steps * n_lanes), joint / (n_steps * (n_lanes - 1))
+
+
+def _eval_prng_stream(name: str, rows_u16: Sequence[Sequence[int]]) -> dict[str, Any]:
+    sr_sum = sum(
+        bf16_u16_to_f32(fp32_to_bf16_sr_u16(0x3F808000, r)) for row in rows_u16 for r in row
+    )
+    n_total = len(rows_u16) * len(rows_u16[0])
+    emp_drop, emp_joint = _drop_metrics(rows_u16)
+    adj_corrs, lag1_corrs = _compute_stream_corrs(rows_u16)
     return {
         "generator": name,
-        "n_steps": int(arr.shape[0]),
-        "n_lanes": int(arr.shape[1]),
-        "tie_abs_bias": round(abs(sr_mean - u32_to_f32(0x3F808000)), 8),
-        "drop_rate_p01": round(float(drops.mean()), 6),
+        "n_steps": len(rows_u16),
+        "n_lanes": len(rows_u16[0]),
+        "tie_abs_bias": round(abs((sr_sum / n_total) - u32_to_f32(0x3F808000)), 8),
+        "drop_rate_p01": round(emp_drop, 6),
         "adj_joint_drop_p01": round(emp_joint, 6),
         "adj_joint_drop_spike_vs_001": round(emp_joint / 0.01, 3),
-        "adj_lane_corr_mean": round(float(np.mean(adj_corrs)), 6),
+        "adj_lane_corr_mean": round(sum(adj_corrs) / len(adj_corrs), 6),
         "adj_lane_corr_max_abs": round(max(abs(c) for c in adj_corrs), 6),
-        "lag1_autocorr_mean": round(float(np.mean(lag1_corrs)), 6),
+        "lag1_autocorr_mean": round(sum(lag1_corrs) / len(lag1_corrs), 6),
         "lag1_autocorr_max_abs": round(max(abs(c) for c in lag1_corrs), 6),
     }
 

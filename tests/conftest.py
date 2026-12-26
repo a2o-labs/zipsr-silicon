@@ -1,6 +1,7 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 A2O Labs
 # Licensed under the Apache License, Version 2.0 (the "License"); see LICENSE for details.
-"""Shared pytest configuration for pure-CPU ZipSR-Silicon test suites."""
+"""Shared pytest configuration for pure-CPU and optional EDA ZipSR-Silicon test suites."""
 
 from __future__ import annotations
 

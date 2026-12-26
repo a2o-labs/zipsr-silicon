@@ -8,18 +8,18 @@ staging_dir = "staging"
 generated_allowlist = []
 
 [layers]
-# Unidirectional dependency DAG: layer 0 <- layer 1 <- layer 2 <- layer 3 <- __init__.py
+# Unidirectional dependency DAG: layer 0 <- layer 1 <- layer 2 <- layer 3 <- __init__.py/__main__.py
 layer0_dirs = ["core"]
 layer0_files = []
 
-layer1_dirs = ["models"]
+layer1_dirs = ["sim"]
 layer1_files = []
 
 layer2_dirs = ["eda"]
 layer2_files = []
 
 layer3_dirs = ["cli"]
-layer3_files = []
+layer3_files = ["__main__.py"]
 
 [compat_exceptions]
 allow_init_compat_staging_until = ""

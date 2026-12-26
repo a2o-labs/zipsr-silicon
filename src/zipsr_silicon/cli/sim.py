@@ -1,4 +1,4 @@
-# Copyright 2026 A2O Labs (ZipSR-Silicon Authors)
+# Copyright 2026 A2O Labs
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Pure Python/NumPy CLI simulator for ZipSR-Silicon (zero external EDA dependencies)."""
+"""Pure Python stdlib CLI simulator for ZipSR-Silicon (zero third-party or EDA dependencies)."""
 
 from __future__ import annotations
 
@@ -22,12 +22,13 @@ from typing import Any
 
 from zipsr_silicon.core.bf16_sr import verify_bf16_sr_contracts
 from zipsr_silicon.core.dyn4_sr import verify_divfree_contracts
-from zipsr_silicon.core.prng import compare_prng_vs_lfsr
+from zipsr_silicon.core.golden_ref import run_golden_self_check
+from zipsr_silicon.core.prng import compare_prng_vs_lfsr, verify_wang_asymmetry
 from zipsr_silicon.core.word392 import verify_roundtrip_vectors
 from zipsr_silicon.eda.runner import list_packaged_assets
-from zipsr_silicon.models.checkerboard import run_checkerboard_suite
-from zipsr_silicon.models.roofline import build_roofline_report
-from zipsr_silicon.models.sram_capacity import build_sram_capacity_report
+from zipsr_silicon.sim.checkerboard_bram import run_checkerboard_suite
+from zipsr_silicon.sim.roofline import build_roofline_report
+from zipsr_silicon.sim.sram_capacity import build_sram_capacity_report
 
 
 def _cmd_word392(_args: argparse.Namespace) -> dict[str, Any]:
@@ -47,11 +48,13 @@ def _cmd_dyn4_sr(_args: argparse.Namespace) -> dict[str, Any]:
 
 def _cmd_prng(args: argparse.Namespace) -> dict[str, Any]:
     rows = compare_prng_vs_lfsr(n_steps=args.steps, n_lanes=args.lanes)
+    asym = verify_wang_asymmetry()
     by_name = {r["generator"]: r for r in rows}
     spike_ok = by_name["lfsr30_shift1"]["adj_joint_drop_spike_vs_001"] > 3.0
     return {
-        "all_pass": spike_ok,
+        "all_pass": spike_ok and asym["all_pass"],
         "lfsr_has_severe_adjacent_spike": spike_ok,
+        "wang_asymmetry": asym,
         "generators": rows,
     }
 
@@ -72,47 +75,24 @@ def _cmd_roofline(_args: argparse.Namespace) -> dict[str, Any]:
     return build_roofline_report()
 
 
-def _selftest_core() -> tuple[bool, dict[str, Any]]:
-    word = verify_roundtrip_vectors(n_vectors=1024)
-    bf16 = verify_bf16_sr_contracts()
-    dyn4 = verify_divfree_contracts()
-    prng_rows = compare_prng_vs_lfsr(n_steps=512, n_lanes=16)
-    ok = bool(
-        word.mismatches == 0
-        and word.max_abs_dw == 0
-        and bf16["all_pass"]
-        and dyn4["all_pass"]
-        and any(
-            r["generator"] == "lfsr30_shift1" and r["adj_joint_drop_spike_vs_001"] > 3.0
-            for r in prng_rows
-        )
-    )
-    return ok, {
-        "word392": dataclasses.asdict(word),
-        "bf16_sr": bf16,
-        "dyn4_sr": dyn4,
-        "prng": prng_rows,
-    }
-
-
 def _cmd_selftest(_args: argparse.Namespace) -> dict[str, Any]:
-    core_ok, core_data = _selftest_core()
+    core_data = run_golden_self_check(n_vectors=1024, prng_steps=512)
     cb = run_checkerboard_suite(n_cycles=1024, n_rmw_blocks=128, neg_cycles=256)
     sram = build_sram_capacity_report()
     assets = list_packaged_assets()
-    ok = bool(core_ok and cb["all_pass"] and len(assets["rtl"]) == 9)
+    ok = bool(core_data["ok"] and cb["all_pass"] and len(assets["rtl"]) == 9)
     return {
         "ok": ok,
-        **core_data,
+        "core": core_data,
         "checkerboard": {
             "all_pass": cb["all_pass"],
             "positive_all_zero_conflicts": cb["positive_all_zero_conflicts"],
             "negative_controls_fired": cb["negative_controls_fired"],
         },
         "sram_capacity": {
-            "headline_multiplier_vs_16bp": sram["headline_multiplier_vs_16bp"],
-            "honest_worstcase_with_resident_bf16_grad_vs_16bp": sram[
-                "honest_worstcase_with_resident_bf16_grad_vs_16bp"
+            **sram["resident_capacity_multipliers"],
+            "external_traffic_compression_x": sram["external_optimizer_traffic_compression"][
+                "compression_ratio_x"
             ],
             "sram_saving_vs_512_pct": sram["word_geometry"]["sram_saving_vs_512_pct"],
         },
@@ -124,7 +104,7 @@ def _cmd_selftest(_args: argparse.Namespace) -> dict[str, Any]:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="zipsr-silicon-sim",
-        description="Pure Python/NumPy ZipSR-Silicon hardware reference & architecture simulator.",
+        description="Pure Python stdlib ZipSR-Silicon hardware reference & architecture simulator.",
     )
     parser.add_argument(
         "--selftest",
@@ -149,7 +129,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entrypoint for ``zipsr-silicon-sim``."""
+    """CLI entrypoint for `zipsr-silicon-sim`."""
     parser = _build_parser()
     args = parser.parse_args(argv)
     cmd = "selftest" if (args.selftest or args.command is None) else str(args.command)

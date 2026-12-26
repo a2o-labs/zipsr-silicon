@@ -24,6 +24,7 @@ Instead, report suspected vulnerabilities privately via GitHub Security Advisori
 
 ## RTL, Formal & Subprocess Safety
 
+- Core runtime uses Python standard library only (`dependencies = []`) with zero compiled third-party binaries or `.cpp` files in wheels.
 - External EDA wrappers (`src/zipsr_silicon/eda/runner.py`) never invoke `shell=True`, always stage read-only packaged assets via `importlib.resources` into isolated temporary directories, and fail closed / skip gracefully when external tools are absent.
-- All 9 packaged SystemVerilog modules enforce 0-DSP / `0-$mul/$div/$mod` synthesis gates and IEEE-754 special-value preservation (`±0`, `±Inf`, signaling/quiet `±NaN`, subnormal non-flush).
+- All 9 packaged SystemVerilog modules pass zero-waiver `verilator --lint-only -Wall`, enforce 0-DSP / `0-$mul/$div/$mod` synthesis gates, and preserve IEEE-754 special values (`±0`, `±Inf`, signaling/quiet `±NaN`, subnormal non-flush).
 - GitHub Actions workflows enforce least-privilege job-level `permissions`, strict 40-char commit SHA pinning, `zizmor --pedantic`, CodeQL, Bandit, and copyleft license auditing.
