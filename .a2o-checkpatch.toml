@@ -1,0 +1,44 @@
+# A2O Labs checkpatch configuration for zipsr-silicon.
+# Pure-stdlib static architecture and code-hygiene gate (`scripts/a2o_checkpatch.py`).
+
+package_root = "src/zipsr_silicon"
+tests_root = "tests"
+public_abi_snapshot = "docs/PUBLIC_ABI.json"
+staging_dir = "staging"
+generated_allowlist = []
+
+[layers]
+# Unidirectional dependency DAG: layer 0 <- layer 1 <- layer 2 <- layer 3 <- __init__.py
+layer0_dirs = ["core"]
+layer0_files = []
+
+layer1_dirs = ["models"]
+layer1_files = []
+
+layer2_dirs = ["eda"]
+layer2_files = []
+
+layer3_dirs = ["cli"]
+layer3_files = []
+
+[compat_exceptions]
+allow_init_compat_staging_until = ""
+
+[thresholds]
+core_soft_loc = 400
+core_hard_loc = 600
+noncore_soft_loc = 600
+noncore_hard_loc = 800
+max_tokens_per_line = 14.0
+shim_max_logical_loc = 60
+namespace_init_max_logical_loc = 40
+max_nesting = 3
+triton_max_nesting = 4
+fn_soft_loc = 60
+fn_hard_loc = 100
+fn_soft_locals = 10
+fn_hard_locals = 15
+triton_fn_soft_loc = 150
+triton_fn_hard_loc = 240
+max_elif_chain = 4
+fossil_test_regex = '^test_(v\d+|m\d{2}|rc\d+|rt\d+|wave\d+|patch\d+|pr\d{3,}|p\d+_|pathA|redteam|stage\d+|job_)'

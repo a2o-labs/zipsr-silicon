@@ -1,0 +1,530 @@
+{
+  "baseline_commit": "initial-v0.1.0",
+  "top_level_all": [
+    "HARDWARE_TIERS",
+    "HardwareTier",
+    "MODEL_WIDTHS",
+    "ModelConfig",
+    "PARAMS_PER_WORD",
+    "SRAM_SAVING_FRAC",
+    "WORDS_PER_BLOCK128",
+    "WORD_BITS",
+    "WORD_BYTES",
+    "__version__",
+    "arx_zero_mult_hash32",
+    "bf16_u16_to_f32",
+    "build_roofline_report",
+    "build_sram_capacity_report",
+    "compare_prng_vs_lfsr",
+    "detect_eda_tools",
+    "fp32_to_bf16_rtn_u16",
+    "fp32_to_bf16_sr_u16",
+    "list_packaged_assets",
+    "lowbias32",
+    "map_bank_xor_checkerboard",
+    "mul_shift_add_u32",
+    "pack_block128_words",
+    "pack_word392",
+    "run_checkerboard_suite",
+    "run_eda_suite",
+    "simulate_step_roofline",
+    "sr_divfree_decide",
+    "unpack_block128_words",
+    "unpack_word392",
+    "verify_bijection_16x16",
+    "wang_hash32"
+  ],
+  "top_level_exports": {
+    "HARDWARE_TIERS": {
+      "defining_module": "zipsr_silicon.models.roofline",
+      "kind": "constant"
+    },
+    "HardwareTier": {
+      "defining_module": "zipsr_silicon.models.roofline",
+      "kind": "class",
+      "params": [
+        {
+          "name": "name",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "memory_tech",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "bw_ext_gbps",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "compute_bf16_tflops",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "onchip_sram_mb",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "nearsram_bw_gbps",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "eta_compute",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "0.5"
+        },
+        {
+          "name": "eta_bw",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "0.8"
+        }
+      ]
+    },
+    "MODEL_WIDTHS": {
+      "defining_module": "zipsr_silicon.models.roofline",
+      "kind": "constant"
+    },
+    "ModelConfig": {
+      "defining_module": "zipsr_silicon.models.roofline",
+      "kind": "class",
+      "params": [
+        {
+          "name": "name",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "d_model",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "n_layers",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "seq_len",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "PARAMS_PER_WORD": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "constant"
+    },
+    "SRAM_SAVING_FRAC": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "constant"
+    },
+    "WORDS_PER_BLOCK128": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "constant"
+    },
+    "WORD_BITS": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "constant"
+    },
+    "WORD_BYTES": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "constant"
+    },
+    "arx_zero_mult_hash32": {
+      "defining_module": "zipsr_silicon.core.prng",
+      "kind": "function",
+      "params": [
+        {
+          "name": "seed",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "step",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "lane",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "bf16_u16_to_f32": {
+      "defining_module": "zipsr_silicon.core.bf16_sr",
+      "kind": "function",
+      "params": [
+        {
+          "name": "h",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "build_roofline_report": {
+      "defining_module": "zipsr_silicon.models.roofline",
+      "kind": "function",
+      "params": []
+    },
+    "build_sram_capacity_report": {
+      "defining_module": "zipsr_silicon.models.sram_capacity",
+      "kind": "function",
+      "params": []
+    },
+    "compare_prng_vs_lfsr": {
+      "defining_module": "zipsr_silicon.core.prng",
+      "kind": "function",
+      "params": [
+        {
+          "name": "n_steps",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "1024"
+        },
+        {
+          "name": "n_lanes",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "32"
+        },
+        {
+          "name": "seed",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "449753100"
+        }
+      ]
+    },
+    "detect_eda_tools": {
+      "defining_module": "zipsr_silicon.eda.runner",
+      "kind": "function",
+      "params": []
+    },
+    "fp32_to_bf16_rtn_u16": {
+      "defining_module": "zipsr_silicon.core.bf16_sr",
+      "kind": "function",
+      "params": [
+        {
+          "name": "u32",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "tie_mode",
+          "kind": "KEYWORD_ONLY",
+          "has_default": true,
+          "default_canonical": "'ties_to_even'"
+        }
+      ]
+    },
+    "fp32_to_bf16_sr_u16": {
+      "defining_module": "zipsr_silicon.core.bf16_sr",
+      "kind": "function",
+      "params": [
+        {
+          "name": "u32",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "rand16",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "list_packaged_assets": {
+      "defining_module": "zipsr_silicon.eda.runner",
+      "kind": "function",
+      "params": []
+    },
+    "lowbias32": {
+      "defining_module": "zipsr_silicon.core.prng",
+      "kind": "function",
+      "params": [
+        {
+          "name": "x",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "map_bank_xor_checkerboard": {
+      "defining_module": "zipsr_silicon.models.checkerboard",
+      "kind": "function",
+      "params": [
+        {
+          "name": "r",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "c",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "skew_disable",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "False"
+        }
+      ]
+    },
+    "mul_shift_add_u32": {
+      "defining_module": "zipsr_silicon.core.dyn4_sr",
+      "kind": "function",
+      "params": [
+        {
+          "name": "a",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "b16",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "pack_block128_words": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "function",
+      "params": [
+        {
+          "name": "w_bf16_u16",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "m4",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "v4",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "m_scale_u32",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "v_scale_u32",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "pack_word392": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "function",
+      "params": [
+        {
+          "name": "w_bf16_u16",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "m4",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "v4",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "scale_share_byte",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "run_checkerboard_suite": {
+      "defining_module": "zipsr_silicon.models.checkerboard",
+      "kind": "function",
+      "params": [
+        {
+          "name": "n_cycles",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "10240"
+        },
+        {
+          "name": "n_rmw_blocks",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "1280"
+        },
+        {
+          "name": "neg_cycles",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "2048"
+        }
+      ]
+    },
+    "run_eda_suite": {
+      "defining_module": "zipsr_silicon.eda.runner",
+      "kind": "function",
+      "params": [
+        {
+          "name": "checks",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "('lint', 'yosys', 'sby', 'z3', 'tlc')"
+        }
+      ]
+    },
+    "simulate_step_roofline": {
+      "defining_module": "zipsr_silicon.models.roofline",
+      "kind": "function",
+      "params": [
+        {
+          "name": "hw",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "model",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "tokens_per_step",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "micro_batches",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": true,
+          "default_canonical": "1"
+        }
+      ]
+    },
+    "sr_divfree_decide": {
+      "defining_module": "zipsr_silicon.core.dyn4_sr",
+      "kind": "function",
+      "params": [
+        {
+          "name": "x_num",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "d_span",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "rand16",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "unpack_block128_words": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "function",
+      "params": [
+        {
+          "name": "words",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "unpack_word392": {
+      "defining_module": "zipsr_silicon.core.word392",
+      "kind": "function",
+      "params": [
+        {
+          "name": "word",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    },
+    "verify_bijection_16x16": {
+      "defining_module": "zipsr_silicon.models.checkerboard",
+      "kind": "function",
+      "params": []
+    },
+    "wang_hash32": {
+      "defining_module": "zipsr_silicon.core.prng",
+      "kind": "function",
+      "params": [
+        {
+          "name": "seed",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "step",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        },
+        {
+          "name": "lane",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "has_default": false,
+          "default_canonical": null
+        }
+      ]
+    }
+  }
+}

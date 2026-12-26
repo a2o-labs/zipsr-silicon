@@ -1,0 +1,15 @@
+# Default and high-risk path owners for review routing.
+# `@a2o-labs/maintainers` is a Visible (`privacy=closed`) org team with explicit
+# repository `maintain` permission on `a2o-labs/zipsr-silicon`.
+# Keep the root `*` catch-all so no path is ownerless.
+*                                   @a2o-labs/maintainers
+/CODEOWNERS                         @a2o-labs/maintainers
+/SECURITY.md                        @a2o-labs/maintainers
+/pyproject.toml                     @a2o-labs/maintainers
+/.github/                           @a2o-labs/maintainers
+/scripts/                           @a2o-labs/maintainers
+/docs/PUBLIC_ABI.json               @a2o-labs/maintainers
+/src/zipsr_silicon/core/            @a2o-labs/maintainers
+/src/zipsr_silicon/rtl/             @a2o-labs/maintainers
+/src/zipsr_silicon/formal/          @a2o-labs/maintainers
+/src/zipsr_silicon/tb/              @a2o-labs/maintainers

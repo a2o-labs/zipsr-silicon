@@ -1,0 +1,111 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zipsr-silicon"
+version = "0.1.0"
+description = "Near-SRAM Optimizer Hard-IP: 0-DSP SystemVerilog RTL, formal proofs, 392-bit golden reference, 16x16 checkerboard BRAM simulator, and LPDDR5X vs HBM Roofline model."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "A2O Labs" },
+]
+keywords = [
+    "systemverilog",
+    "rtl",
+    "formal-verification",
+    "near-sram",
+    "hard-ip",
+    "optimizer",
+    "adamw",
+    "bfloat16",
+    "stochastic-rounding",
+    "bram",
+    "roofline",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.urls]
+Homepage = "https://github.com/a2o-labs/zipsr-silicon"
+Repository = "https://github.com/a2o-labs/zipsr-silicon"
+Related = "https://github.com/a2o-labs/zipsr-adamw"
+Paper = "https://arxiv.org/abs/2612.32866"
+Issues = "https://github.com/a2o-labs/zipsr-silicon/issues"
+
+[project.scripts]
+zipsr-silicon-sim = "zipsr_silicon.cli.sim:main"
+zipsr-silicon-verify = "zipsr_silicon.cli.verify:main"
+
+[project.optional-dependencies]
+eda = [
+    "z3-solver>=4.12",
+]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["zipsr_silicon*"]
+
+[tool.setuptools.package-data]
+zipsr_silicon = [
+    "py.typed",
+    "rtl/*.sv",
+    "formal/*.sv",
+    "formal/*.sby",
+    "formal/*.tla",
+    "tb/*.cpp",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests/cpu"]
+addopts = "-q --strict-markers"
+markers = [
+    "eda: requires external EDA tools (verilator, yosys, sby, z3)",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+disallow_untyped_defs = false
+no_implicit_optional = true
+files = ["src/zipsr_silicon"]

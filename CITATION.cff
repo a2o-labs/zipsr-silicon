@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use zipsr-silicon in research or hardware engineering, please cite it as below."
+title: "zipsr-silicon: Near-SRAM Optimizer Hard-IP — 0-DSP SystemVerilog RTL, Formal Proofs, 16x16 Checkerboard BRAM Simulator, and LPDDR5X vs HBM Roofline Model"
+version: "0.1.0"
+date-released: "2026-12-27"
+license: Apache-2.0
+repository-code: "https://github.com/a2o-labs/zipsr-silicon"
+url: "https://github.com/a2o-labs/zipsr-silicon"
+identifiers:
+  - type: other
+    value: "arXiv:2612.32866"
+authors:
+  - name: "ZipSR-Silicon Authors (A2O Labs)"
+preferred-citation:
+  type: article
+  title: "ZipSRAdamW: Masterless 4-Bit AdamW via Emb32/LN32 Protection, Zero-Division Preconditioner-Space Stochastic Rounding, and Single-Pass Fused Triton Kernels"
+  authors:
+    - family-names: "Kyo"
+      given-names: "Lngel"
+  year: 2026
+  url: "https://arxiv.org/abs/2612.32866"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.32866"
+keywords:
+  - systemverilog
+  - rtl
+  - formal-verification
+  - near-sram
+  - hard-ip
+  - optimizer
+  - adamw
+  - bfloat16
+  - stochastic-rounding
+  - bram
+  - roofline

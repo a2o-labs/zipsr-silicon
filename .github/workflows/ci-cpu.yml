@@ -1,0 +1,141 @@
+name: CI (CPU)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: "ci-cpu-${{ github.ref == 'refs/heads/main' && github.run_number || github.ref }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint-and-type:
+    name: lint-and-type
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python 3.11
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install lint and type tools (zero EDA)
+        run: |
+          uv venv .venv-lint
+          uv pip install --python .venv-lint/bin/python "ruff==0.17.8" "mypy>=1.11"
+
+      - name: Ruff isolated undefined-name and tab check
+        run: .venv-lint/bin/ruff check --isolated --select F821,F823,W191 src tests scripts
+
+      - name: Ruff lint
+        run: .venv-lint/bin/ruff check src tests scripts
+
+      - name: Ruff format check
+        run: .venv-lint/bin/ruff format --check src tests scripts
+
+      - name: Mypy type check
+        run: .venv-lint/bin/mypy --no-warn-unused-ignores src/zipsr_silicon
+
+      - name: Verify GitHub Actions SHA pinning
+        run: .venv-lint/bin/python -B scripts/check_github_actions_pins.py .github/workflows/*.yml
+
+      - name: Verify version synchronization
+        run: .venv-lint/bin/python -B scripts/check_version_sync.py
+
+      - name: A2O checkpatch strict gate
+        run: python3 -B scripts/a2o_checkpatch.py --strict
+
+  cpu-tests:
+    name: cpu-tests (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    permissions:
+      contents: read
+    env:
+      PYTHONHASHSEED: "0"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: py310
+            python: "3.10"
+            coverage: false
+          - name: py311
+            python: "3.11"
+            coverage: true
+          - name: py313
+            python: "3.13"
+            coverage: false
+    steps:
+      - name: Checkout repository (full history for PR diff-cover)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ (matrix.coverage && github.event_name == 'pull_request') && '0' || '1' }}
+          persist-credentials: false
+
+      - name: Set up uv and Python ${{ matrix.python }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+
+      - name: Create venv and install package + dev tools (zero EDA)
+        env:
+          WANT_COV: ${{ matrix.coverage }}
+        run: |
+          uv venv .venv-cpu
+          uv pip install --python .venv-cpu/bin/python -e ".[dev]"
+          if [ "${WANT_COV}" = "true" ]; then
+            uv pip install --python .venv-cpu/bin/python "pytest-cov>=5.0" "diff-cover>=9.0"
+          fi
+
+      - name: Mypy strict check with numpy stubs
+        if: matrix.coverage
+        run: .venv-cpu/bin/mypy src/zipsr_silicon
+
+      - name: Run CPU test suite (with coverage)
+        if: matrix.coverage
+        run: .venv-cpu/bin/pytest tests/cpu/ -v --durations=20 --cov=zipsr_silicon --cov-report=xml:coverage.xml --cov-report=term-missing
+
+      - name: Run CPU test suite
+        if: ${{ !matrix.coverage }}
+        run: .venv-cpu/bin/pytest tests/cpu/ -v --durations=20
+
+      - name: Enforce PR diff coverage (>= 80%)
+        if: matrix.coverage && github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          .venv-cpu/bin/diff-cover coverage.xml --compare-branch="origin/${BASE_REF}" --fail-under=80
+
+      - name: Run zipsr-silicon-sim selftest and verify graceful-skip probe
+        run: |
+          .venv-cpu/bin/zipsr-silicon-sim --selftest > sim_selftest.json
+          .venv-cpu/bin/zipsr-silicon-verify --probe > verify_probe.json
+          .venv-cpu/bin/python -c '
+          import json
+          sim = json.loads(open("sim_selftest.json", encoding="utf-8").read())
+          assert sim["ok"] is True, sim
+          assert sim["packaged_assets"]["rtl"] == 9, sim
+          probe = json.loads(open("verify_probe.json", encoding="utf-8").read())
+          assert probe["ok"] is True, probe
+          print("CLI_CPU_SELFTEST_OK", sim["packaged_assets"])
+          '

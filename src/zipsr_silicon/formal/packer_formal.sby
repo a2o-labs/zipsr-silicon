@@ -1,0 +1,14 @@
+[options]
+mode bmc
+depth 14
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv word392_packer.sv packer_formal.sv
+prep -top packer_formal
+
+[files]
+../rtl/word392_packer.sv
+packer_formal.sv

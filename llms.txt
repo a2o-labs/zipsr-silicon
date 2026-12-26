@@ -1,0 +1,34 @@
+# ZipSR-Silicon
+
+> Near-SRAM / Memory-Controller Optimizer Hard-IP: 0-DSP SystemVerilog RTL (9 modules), SymbiYosys/Z3/TLA+ formal specs, bit-exact 392-bit golden reference, 2D 16x16 XOR-checkerboard `1R1W` BRAM conflict simulator, and LPDDR5X vs HBM3/HBM3E Roofline + Amdahl boundary model. Apache-2.0 licensed; zero mandatory EDA runtime dependencies (`numpy>=1.24` only; optional `[eda]` adds `z3-solver>=4.12`).
+
+## Links
+- PyPI: https://pypi.org/project/zipsr-silicon/
+- GitHub Repository: https://github.com/a2o-labs/zipsr-silicon
+- Companion CUDA/ROCm Triton Repo: https://github.com/a2o-labs/zipsr-adamw
+- Companion Apple Silicon MLX Repo: https://github.com/a2o-labs/zipsr-mlx
+- Paper (`arXiv:2612.32866`): https://arxiv.org/abs/2612.32866
+- License: Apache-2.0
+
+## Install & Quickstart
+- Pure Python/NumPy install (zero EDA tools required): `pip install zipsr-silicon`
+- Optional Z3 Python solver extra: `pip install "zipsr-silicon[eda]"`
+- Pure-CPU self-test & architecture simulators:
+  - `zipsr-silicon-sim --selftest`
+  - `zipsr-silicon-sim checkerboard`
+  - `zipsr-silicon-sim sram-capacity`
+  - `zipsr-silicon-sim roofline`
+- Optional external EDA/formal probe & runner (gracefully skips missing tools with structured JSON):
+  - `zipsr-silicon-verify --probe`
+  - `zipsr-silicon-verify --all`
+
+## Honest Architectural Positioning (Amdahl & PPA Boundaries)
+- **Explicitly NOT an "HBM-free datacenter large-batch pretraining chip"**: Analytical Roofline modeling over HBM3 / HBM3E datacenter pretraining (`T_tok >= 262,144`, `d_model >= 2048`) shows baseline mixed-precision AdamW optimizer steps consume at most **`0.302%`** of step time (Amdahl speedup ceiling **`<= 1.003x`**). Replacing HBM for large-batch datacenter pretraining via optimizer compression alone fails Amdahl's Law.
+- **Re-anchored as an Independent Near-SRAM / Memory-Controller Optimizer Hard-IP**:
+  - Target regime: **LPDDR5X edge/workstation fine-tuning, on-device continual learning, and small-batch on-policy RLVR** (`T_tok <= 2,048`, `d_model <= 2,048`), where baseline AdamW optimizer traffic consumes **`33.369%–71.942%`** of step time and Near-SRAM Hard-IP delivers **`1.99x–3.4475x`** end-to-end step speedup (`1.9932x–2.1395x` on 1,024-token SRAM-resident unlock tiers, up to `3.4475x` at 512 tokens).
+  - **On-chip SRAM capacity multiplier**: `392`-bit wide word (`49 B / 16 params = 3.0625 B/p` streaming gradient) saves **`23.4375%`** SRAM vs `512`-bit padding (`4.0 B/p`), delivers **`5.2245x`** trainable parameter capacity vs standard `16.0 B/p` AdamW (`9.1429x` vs `28.0 B/p`), and an honest worst-case **`3.1605x`** at **`5.0625 B/p`** when BF16 gradients must remain SRAM-resident.
+  - **Zero MAC/DSP contention**: All 9 SystemVerilog modules synthesize in Yosys `0.62` with **`0` `$mul`/`$div`/`$mod`** cells (pre-techmap and generic synth) and **`0` DSP48 / MULT18X18** hard blocks (`0.0%` systolic MAC array contention).
+- **No Fabricated Silicon PPA or Post-PnR Fmax**:
+  - The `1.0 GHz` figure (`12,544.0 GB/s` read / `25,088.0 GB/s` 1R1W total for 256 banks x 49 B) is strictly a normalized architectural reference clock (GB/s per GHz), **NOT** a physical post-PnR signed-off Fmax.
+  - Zero Vivado Fmax or ASIC `mm²` / `mW` PPA numbers are claimed; only verified Yosys `0.62` cell / Xilinx LUT / ECP5 LUT4 / FF / `0`-DSP counts are reported.
+  - Core datapath modules (7) and `nearsram_checkerboard_ctrl` have cycle-accurate Verilator `5.048` co-simulation; `nearsram_zipsr_hardip_top` is a structural integration wrapper audited via Verilator `-Wall` lint and Yosys `0-DSP` synthesis (multi-block end-to-end top-level testbench and physical open-PDK PnR remain future work).

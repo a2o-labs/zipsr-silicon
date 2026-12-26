@@ -1,0 +1,20 @@
+[options]
+mode bmc
+depth 2
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv prng_arx_zero_mult.sv prng_wang_hash32.sv bf16_sr_unit.sv word392_packer.sv zipsr_sr_top.sv miter_replay.sv
+prep -top miter_replay
+flatten
+opt_merge -share_all
+
+[files]
+../rtl/prng_arx_zero_mult.sv
+../rtl/prng_wang_hash32.sv
+../rtl/bf16_sr_unit.sv
+../rtl/word392_packer.sv
+../rtl/zipsr_sr_top.sv
+miter_replay.sv

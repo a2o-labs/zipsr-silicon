@@ -1,0 +1,52 @@
+"area:core":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/zipsr_silicon/core/**"
+          - "tests/cpu/core/**"
+
+"area:models":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/zipsr_silicon/models/**"
+          - "tests/cpu/models/**"
+
+"area:rtl-formal":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/zipsr_silicon/rtl/**"
+          - "src/zipsr_silicon/formal/**"
+          - "src/zipsr_silicon/tb/**"
+          - "src/zipsr_silicon/eda/**"
+
+"area:cli":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/zipsr_silicon/cli/**"
+          - "tests/cpu/cli/**"
+
+"area:ci":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - ".pre-commit-config.yaml"
+          - "scripts/check_github_actions_pins.py"
+          - "scripts/check_version_sync.py"
+          - "scripts/a2o_checkpatch.py"
+          - ".a2o-checkpatch.toml"
+
+"area:docs":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "*.md"
+          - "llms.txt"
+          - "CITATION.cff"
+
+"area:security":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "SECURITY.md"
+          - "DCO"
+          - "CODEOWNERS"
+          - "AI_POLICY.md"
+          - "docs/PUBLIC_ABI.json"
