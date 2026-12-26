@@ -1,19 +1,12 @@
-<!-- A2O Labs ZipSR Cross-Hardware Matrix Top Switcher (ZipSR-Silicon v0.1.0) -->
 <p align="center">
-  <code>A2O LABS · ZIPSR MASTERLESS OPTIMIZER MATRIX</code><br>
-  <a href="https://github.com/a2o-labs/zipsr-adamw"><b>CUDA / ROCm</b> (zipsr-adamw · 3.0625 B/p)</a>
-  &nbsp;&leftrightarrow;&nbsp;
-  <a href="https://github.com/a2o-labs/zipsr-mlx"><b>Apple Silicon Metal</b> (zipsr-mlx · 0 PyTorch)</a>
-  &nbsp;&leftrightarrow;&nbsp;
-  <a href="https://github.com/a2o-labs/zipsr-silicon"><b>FPGA / ASIC RTL</b> (zipsr-silicon · 0 DSP)</a>
+  <img alt="ZipSR-Silicon — Near-SRAM 0-DSP Optimizer Hard-IP" src="https://raw.githubusercontent.com/a2o-labs/zipsr-silicon/main/assets/banner.svg" width="780">
 </p>
 
 <p align="center">
-  <img src="assets/banner.svg" width="780" alt="ZipSR-Silicon v0.1.0 Banner">
-</p>
-
-<p align="center">
-  <img src="assets/hero-mechanism.svg" width="880" alt="ZipSR-Silicon v0.1.0 Core Architecture and Benchmark">
+  <a href="https://pypi.org/project/zipsr-silicon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/zipsr-silicon?color=2b6cb0"></a>
+  <a href="https://github.com/a2o-labs/zipsr-silicon/actions/workflows/ci-cpu.yml"><img alt="CI" src="https://github.com/a2o-labs/zipsr-silicon/actions/workflows/ci-cpu.yml/badge.svg"></a>
+  <a href="https://github.com/a2o-labs/zipsr-silicon/blob/main/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
+  <a href="https://arxiv.org/abs/2612.32866"><img alt="arXiv:2612.32866" src="https://img.shields.io/badge/arXiv-2612.32866-b31b1b.svg"></a>
 </p>
 
 # ZipSR-Silicon
@@ -24,6 +17,10 @@
 - **Zero third-party runtime dependencies**: `pip install zipsr-silicon` installs pure Python `>=3.10` stdlib only (`dependencies = []`; zero `numpy`, zero external EDA tools required). All `9` `.sv` RTL modules and `7` formal `.sv`/`.sby`/`.tla` proofs are packaged as read-only wheel data via `importlib.resources`; Verilator C++ testbenches live in top-level `tb/` (source repo & sdist only).
 - **Optional formal extra**: `pip install "zipsr-silicon[formal]"` adds `z3-solver>=4.12` for Python SMT proofs.
 - **Companion packages**: [`zipsr-adamw`](https://github.com/a2o-labs/zipsr-adamw) (CUDA/ROCm Triton) · [`zipsr-mlx`](https://github.com/a2o-labs/zipsr-mlx) (Apple Silicon MLX Metal 3.1) · Paper [`arXiv:2612.32866`](https://arxiv.org/abs/2612.32866).
+
+<p align="center">
+  <img alt="ZipSR-Silicon v0.1.0 Architecture and 392-bit SRAM Packing Blueprint" src="https://raw.githubusercontent.com/a2o-labs/zipsr-silicon/main/assets/hero-mechanism.svg" width="840">
+</p>
 
 ---
 
