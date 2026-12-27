@@ -80,7 +80,7 @@ def _cmd_selftest(_args: argparse.Namespace) -> dict[str, Any]:
     cb = run_checkerboard_suite(n_cycles=1024, n_rmw_blocks=128, neg_cycles=256)
     sram = build_sram_capacity_report()
     assets = list_packaged_assets()
-    ok = bool(core_data["ok"] and cb["all_pass"] and len(assets["rtl"]) == 9)
+    ok = bool(core_data["ok"] and cb["all_pass"] and len(assets["rtl"]) == 14)
     return {
         "ok": ok,
         "core": core_data,

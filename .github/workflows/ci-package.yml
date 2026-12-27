@@ -123,8 +123,8 @@ jobs:
           assert ir.files("zipsr_silicon").joinpath("py.typed").is_file()
           assets = zipsr_silicon.list_packaged_assets()
           assert assets.keys() == {"rtl", "formal"}, assets
-          assert len(assets["rtl"]) == 9, assets
-          assert len(assets["formal"]) == 7, assets
+          assert len(assets["rtl"]) == 14, assets
+          assert len(assets["formal"]) == 15, assets
           abi = json.loads(open(os.environ["ABI_JSON"], encoding="utf-8").read())
           assert sorted(zipsr_silicon.__all__) == abi["top_level_all"], zipsr_silicon.__all__
           for sym in abi["top_level_all"]:

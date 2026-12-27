@@ -128,7 +128,7 @@ jobs:
           import json
           sim = json.loads(open("sim_selftest.json", encoding="utf-8").read())
           assert sim["ok"] is True, sim
-          assert sim["packaged_assets"] == {"rtl": 9, "formal": 7}, sim
+          assert sim["packaged_assets"] == {"rtl": 14, "formal": 15}, sim
           probe = json.loads(open("verify_probe.json", encoding="utf-8").read())
           assert probe["ok"] is True, probe
           print("CLI_CPU_SELFTEST_OK", sim["packaged_assets"])

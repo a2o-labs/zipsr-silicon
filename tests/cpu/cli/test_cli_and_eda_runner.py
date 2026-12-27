@@ -23,8 +23,8 @@ from zipsr_silicon.eda import z3_proofs as eda_z3
 def test_packaged_assets_complete_and_zero_cpp_in_package() -> None:
     assets = eda_runner.list_packaged_assets()
     assert set(assets.keys()) == {"rtl", "formal"}
-    assert len(assets["rtl"]) == 9
-    assert len(assets["formal"]) == 7
+    assert len(assets["rtl"]) == 14
+    assert len(assets["formal"]) == 15
     assert "nearsram_zipsr_hardip_top.sv" in assets["rtl"]
     assert "ZipSRSilicon.tla" in assets["formal"]
     assert all(not f.endswith(".cpp") for vals in assets.values() for f in vals)

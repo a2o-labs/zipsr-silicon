@@ -1,0 +1,27 @@
+{
+  "DESIGN_NAME": "nearsram_zipsr_hardip_top",
+  "VERILOG_FILES": [
+    "dir::../../src/zipsr_silicon/rtl/prng_arx_zero_mult.sv",
+    "dir::../../src/zipsr_silicon/rtl/prng_wang_hash32.sv",
+    "dir::../../src/zipsr_silicon/rtl/bf16_sr_unit.sv",
+    "dir::../../src/zipsr_silicon/rtl/dyn4_sr_divfree.sv",
+    "dir::../../src/zipsr_silicon/rtl/word392_packer.sv",
+    "dir::../../src/zipsr_silicon/rtl/word392_unpacker.sv",
+    "dir::../../src/zipsr_silicon/rtl/zipsr_sr_top.sv",
+    "dir::../../src/zipsr_silicon/rtl/nearsram_checkerboard_ctrl.sv",
+    "dir::../../src/zipsr_silicon/rtl/nearsram_zipsr_hardip_top.sv"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 10.0,
+  "PDK": "sky130A",
+  "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 800, 800],
+  "CORE_AREA": [20, 20, 780, 780],
+  "IO_PIN_V_LAYER": "met2",
+  "IO_PIN_H_LAYER": "met3",
+  "PL_TARGET_DENSITY_PCT": 40,
+  "DESIGN_REPAIR_MAX_FANOUT": 16,
+  "RUN_LVS": true,
+  "RUN_MAGIC_DRC": true
+}

@@ -1,0 +1,21 @@
+{
+  "DESIGN_NAME": "muon_0dsp_slice_top",
+  "VERILOG_FILES": [
+    "dir::../../src/zipsr_silicon/rtl/prng_arx_zero_mult.sv",
+    "dir::../../src/zipsr_silicon/rtl/bf16_sr_unit.sv",
+    "dir::../../src/zipsr_silicon/rtl/muon_ue8m0_scale.sv",
+    "dir::../../src/zipsr_silicon/rtl/muon_int8_rtn_quant.sv",
+    "dir::../../src/zipsr_silicon/rtl/muon_sg1_cwd_gate.sv",
+    "dir::../../src/zipsr_silicon/rtl/muon_0dsp_slice_top.sv"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 10.0,
+  "PDK": "sky130A",
+  "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+  "FP_SIZING": "relative",
+  "FP_CORE_UTIL": 35,
+  "PL_TARGET_DENSITY_PCT": 50,
+  "DESIGN_REPAIR_MAX_FANOUT": 16,
+  "RUN_LVS": true,
+  "RUN_MAGIC_DRC": true
+}

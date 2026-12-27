@@ -1,0 +1,168 @@
+name: Open-PDK PnR (ORFS sky130hd & asap7)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/zipsr_silicon/rtl/**"
+      - "pdk/**"
+  pull_request:
+    paths:
+      - "src/zipsr_silicon/rtl/**"
+      - "pdk/**"
+
+permissions: {}
+
+concurrency:
+  group: "ci-open-pdk-pnr-${{ github.ref }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  orfs-sky130hd:
+    name: orfs-sky130hd (${{ matrix.design }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    # Pin openroad/orfs to an immutable @sha256 digest before enabling as a required merge gate.
+    container:
+      image: openroad/orfs:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        design:
+          - nearsram_hardip_raw
+          - nearsram_tdm2d_wrap
+          - muon_0dsp_slice_top
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run ORFS sky130hd (foundry_130nm) flow
+        env:
+          DESIGN: ${{ matrix.design }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="${RUNNER_TEMP}/orfs-sky130hd-${DESIGN}"
+          mkdir -p "${OUT_DIR}"
+          CFG="${GITHUB_WORKSPACE}/pdk/orfs/sky130hd/${DESIGN}/config.mk"
+          make -C /OpenROAD-flow-scripts/flow DESIGN_CONFIG="${CFG}" > "${OUT_DIR}/orfs.log" 2>&1
+          LOG_SHA="$(sha256sum "${OUT_DIR}/orfs.log" | awk '{print $1}')"
+          COMMIT12="$(git rev-parse --short=12 HEAD)"
+          META="${OUT_DIR}/meta.json"
+          METRICS_IN="${OUT_DIR}/raw_metrics.json"
+          cp /OpenROAD-flow-scripts/flow/reports/sky130hd/"${DESIGN}"/base/6_report.json "${METRICS_IN}" || cp /OpenROAD-flow-scripts/flow/logs/sky130hd/"${DESIGN}"/base/6_report.json "${METRICS_IN}"
+          python3 -c '
+          import json, os, sys
+          pins = {
+              "nearsram_hardip_raw": 1494,
+              "nearsram_tdm2d_wrap": 796,
+              "muon_0dsp_slice_top": 290,
+          }
+          meta = {
+              "repo_commit": os.environ["COMMIT12"],
+              "design_top": os.environ["DESIGN"],
+              "flow_tool": "orfs-container",
+              "pdk_name": "sky130hd",
+              "pdk_kind": "foundry_130nm",
+              "corner": "tt_025C_1v80",
+              "pin_count_total": pins[os.environ["DESIGN"]],
+              "pin_limited": False,
+              "post_synth_mul_cells": 0,
+              "post_synth_div_cells": 0,
+              "post_synth_dsp_cells": 0,
+              "clock_period_ns": 10.0,
+              "raw_log_sha256": os.environ["LOG_SHA"],
+          }
+          open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(meta, indent=2) + "\n")
+          ' "${META}"
+          python3 pdk/parse_ppa_metrics.py \
+            --input "${META}" \
+            --raw-metrics "${METRICS_IN}" \
+            --format orfs \
+            --raw-log "${OUT_DIR}/orfs.log" \
+            --output "${OUT_DIR}/ppa_report.v1.json"
+          sha256sum "${OUT_DIR}/orfs.log" "${OUT_DIR}/ppa_report.v1.json" > "${OUT_DIR}/SHA256SUMS"
+
+      - name: Upload sky130hd PPA artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orfs-sky130hd-${{ matrix.design }}
+          path: ${{ runner.temp }}/orfs-sky130hd-${{ matrix.design }}
+          retention-days: 30
+
+  orfs-asap7:
+    name: orfs-asap7 predictive_academic_7nm (${{ matrix.design }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    # Pin openroad/orfs to an immutable @sha256 digest before enabling as a required merge gate.
+    container:
+      image: openroad/orfs:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        design:
+          - nearsram_tdm2d_wrap
+          - muon_0dsp_slice_top
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run ORFS asap7 (predictive_academic_7nm) appendix flow
+        env:
+          DESIGN: ${{ matrix.design }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="${RUNNER_TEMP}/orfs-asap7-${DESIGN}"
+          mkdir -p "${OUT_DIR}"
+          CFG="${GITHUB_WORKSPACE}/pdk/orfs/asap7/${DESIGN}/config.mk"
+          make -C /OpenROAD-flow-scripts/flow DESIGN_CONFIG="${CFG}" > "${OUT_DIR}/orfs.log" 2>&1
+          LOG_SHA="$(sha256sum "${OUT_DIR}/orfs.log" | awk '{print $1}')"
+          COMMIT12="$(git rev-parse --short=12 HEAD)"
+          META="${OUT_DIR}/meta.json"
+          METRICS_IN="${OUT_DIR}/raw_metrics.json"
+          cp /OpenROAD-flow-scripts/flow/reports/asap7/"${DESIGN}"/base/6_report.json "${METRICS_IN}" || cp /OpenROAD-flow-scripts/flow/logs/asap7/"${DESIGN}"/base/6_report.json "${METRICS_IN}"
+          python3 -c '
+          import json, os, sys
+          pins = {
+              "nearsram_tdm2d_wrap": 796,
+              "muon_0dsp_slice_top": 290,
+          }
+          meta = {
+              "repo_commit": os.environ["COMMIT12"],
+              "design_top": os.environ["DESIGN"],
+              "flow_tool": "orfs-container",
+              "pdk_name": "asap7",
+              "pdk_kind": "predictive_academic_7nm",
+              "corner": "TC_0p70V_0C",
+              "pin_count_total": pins[os.environ["DESIGN"]],
+              "pin_limited": False,
+              "post_synth_mul_cells": 0,
+              "post_synth_div_cells": 0,
+              "post_synth_dsp_cells": 0,
+              "clock_period_ns": 2.0,
+              "raw_log_sha256": os.environ["LOG_SHA"],
+          }
+          open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(meta, indent=2) + "\n")
+          ' "${META}"
+          python3 pdk/parse_ppa_metrics.py \
+            --input "${META}" \
+            --raw-metrics "${METRICS_IN}" \
+            --format orfs \
+            --raw-log "${OUT_DIR}/orfs.log" \
+            --output "${OUT_DIR}/ppa_report.v1.json"
+          sha256sum "${OUT_DIR}/orfs.log" "${OUT_DIR}/ppa_report.v1.json" > "${OUT_DIR}/SHA256SUMS"
+
+      - name: Upload asap7 appendix artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orfs-asap7-${{ matrix.design }}
+          path: ${{ runner.temp }}/orfs-asap7-${{ matrix.design }}
+          retention-days: 30

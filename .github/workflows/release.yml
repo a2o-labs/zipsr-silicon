@@ -76,7 +76,7 @@ jobs:
             uv pip install --python "${VENV}/bin/python" "${ART}"
             (
               cd "${RUNNER_TEMP}"
-              "${VENV}/bin/python" -I -B -c 'import importlib.resources as ir, zipsr_silicon; assert ir.files("zipsr_silicon").joinpath("py.typed").is_file(); assert zipsr_silicon.list_packaged_assets().keys() == {"rtl", "formal"}; assert len(zipsr_silicon.list_packaged_assets()["rtl"]) == 9; print("OK", zipsr_silicon.__version__, len(zipsr_silicon.__all__))'
+              "${VENV}/bin/python" -I -B -c 'import importlib.resources as ir, zipsr_silicon; assert ir.files("zipsr_silicon").joinpath("py.typed").is_file(); assert zipsr_silicon.list_packaged_assets().keys() == {"rtl", "formal"}; assert len(zipsr_silicon.list_packaged_assets()["rtl"]) == 14; print("OK", zipsr_silicon.__version__, len(zipsr_silicon.__all__))'
               "${VENV}/bin/python" -I -B -m zipsr_silicon --selftest >/dev/null
               "${VENV}/bin/zipsr-silicon-verify" --probe >/dev/null
             )

@@ -37,7 +37,7 @@ def test_a2o_checkpatch_strict_zero_findings() -> None:
 
 def test_github_actions_pins_and_version_sync() -> None:
     workflows = sorted(str(p) for p in (ROOT / ".github" / "workflows").glob("*.yml"))
-    assert len(workflows) == 6
+    assert len(workflows) == 7
     p_pins = subprocess.run(
         [sys.executable, "-B", str(ROOT / "scripts" / "check_github_actions_pins.py"), *workflows],
         cwd=ROOT,
@@ -75,6 +75,11 @@ def test_apache_headers_zero_lint_waivers_and_zero_forbidden_strings() -> None:
         head = p.read_text(encoding="utf-8")[:300]
         assert "SPDX-License-Identifier: Apache-2.0" in head, str(p)
         assert "Copyright 2026 A2O Labs" in head, str(p)
+    for p in sorted((ROOT / "eval").glob("*.sv")):
+        head = p.read_text(encoding="utf-8")[:300]
+        assert "SPDX-License-Identifier: Apache-2.0" in head, str(p)
+        assert "Copyright 2026 A2O Labs" in head, str(p)
+        assert "lint_off" not in p.read_text(encoding="utf-8"), str(p)
 
     # Full forbidden-term hygiene scan across ALL tracked repo files (including .github/)
     ban_terms = (
