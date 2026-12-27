@@ -59,12 +59,45 @@ RTL_MODULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "dyn4_sr_divfree.sv",
         ),
     ),
+    (
+        "nearsram_zipsr_tdm2d_wrap",
+        (
+            "nearsram_zipsr_tdm2d_wrap.sv",
+            "nearsram_zipsr_hardip_top.sv",
+            "nearsram_checkerboard_ctrl.sv",
+            "zipsr_sr_top.sv",
+            "prng_arx_zero_mult.sv",
+            "prng_wang_hash32.sv",
+            "bf16_sr_unit.sv",
+            "word392_packer.sv",
+            "word392_unpacker.sv",
+            "dyn4_sr_divfree.sv",
+        ),
+    ),
+    ("muon_ue8m0_scale", ("muon_ue8m0_scale.sv",)),
+    ("muon_int8_rtn_quant", ("muon_int8_rtn_quant.sv",)),
+    ("muon_sg1_cwd_gate", ("muon_sg1_cwd_gate.sv",)),
+    (
+        "muon_0dsp_slice_top",
+        (
+            "muon_0dsp_slice_top.sv",
+            "muon_ue8m0_scale.sv",
+            "muon_int8_rtn_quant.sv",
+            "muon_sg1_cwd_gate.sv",
+            "bf16_sr_unit.sv",
+            "prng_arx_zero_mult.sv",
+        ),
+    ),
 )
 
 SBY_PROOFS: tuple[str, ...] = (
     "bf16_sr_formal.sby",
     "packer_formal.sby",
     "miter_replay.sby",
+    "tdm2d_equiv_formal.sby",
+    "muon_ue8m0_formal.sby",
+    "muon_int8_rtn_formal.sby",
+    "muon_cwd_formal.sby",
 )
 
 BAD_GENERIC_CELLS: tuple[str, ...] = ("$mul", "$div", "$mod", "$pow", "$divfloor", "$modfloor")
@@ -182,7 +215,7 @@ def _lint_one_module(
 
 
 def run_verilator_lint() -> dict[str, Any]:
-    """Run zero-waiver `verilator --lint-only -Wall` on all 9 packaged RTL targets."""
+    """Run zero-waiver `verilator --lint-only -Wall` on all 14 packaged RTL targets."""
     verilator = shutil.which("verilator")
     if verilator is None:
         return _skip_result("verilator", "verilator not found on PATH")
@@ -265,7 +298,7 @@ def _collect_yosys_flows(yosys: str, root: Path) -> dict[str, list[dict[str, Any
 
 
 def run_yosys_audit() -> dict[str, Any]:
-    """Run Yosys 0-DSP / 0-`$mul/$div/$mod` audit across all 9 packaged RTL modules."""
+    """Run Yosys 0-DSP / 0-`$mul/$div/$mod` audit across all 14 packaged RTL modules."""
     yosys = shutil.which("yosys")
     if yosys is None:
         return _skip_result("yosys", "yosys not found on PATH")
@@ -300,7 +333,7 @@ def run_yosys_audit() -> dict[str, Any]:
 
 
 def run_sby_formal() -> dict[str, Any]:
-    """Run SymbiYosys formal proofs (`bf16_sr_formal`, `packer_formal`, `miter_replay`)."""
+    """Run SymbiYosys formal proofs across all 7 packaged `.sby` specifications."""
     sby = shutil.which("sby")
     if sby is None or shutil.which("yosys") is None or shutil.which("z3") is None:
         return _skip_result("sby", "requires sby, yosys, and z3 binaries on PATH")

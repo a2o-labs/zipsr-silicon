@@ -1,0 +1,20 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 1
+cover: mode cover
+cover: depth 1
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv muon_sg1_cwd_gate.sv muon_cwd_formal.sv
+prep -top muon_cwd_formal
+
+[files]
+../rtl/muon_sg1_cwd_gate.sv
+muon_cwd_formal.sv

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 A2O Labs
 # Licensed under the Apache License, Version 2.0 (the "License"); see LICENSE for details.
-"""12 independent unshadowed RTL/SBY/Z3/Yosys negative-control mutants.
+"""16 independent unshadowed RTL/SBY/Z3/Yosys negative-control mutants.
 
 Executes exclusively inside a temporary directory and asserts exact named SBY assertion
 labels / line identifiers so zero mutant is killed accidentally by an unrelated assertion.
@@ -284,15 +284,81 @@ def _run_replay_lfsr_dyn4_mutants(work: Path, tmp: Path) -> list[dict[str, Any]]
     return out
 
 
+def _run_muon_mutants(work: Path, tmp: Path) -> list[dict[str, Any]]:
+    ue8_sby = (
+        "[options]\nmode prove\ndepth 1\n[engines]\nsmtbmc z3\n"
+        "[script]\nread_verilog -formal -sv muon_ue8m0_scale.sv muon_ue8m0_formal.sv\n"
+        "prep -top muon_ue8m0_formal\n[files]\nmuon_ue8m0_scale.sv\nmuon_ue8m0_formal.sv\n"
+    )
+    i8_sby = (
+        "[options]\nmode prove\ndepth 1\n[engines]\nsmtbmc z3\n"
+        "[script]\nread_verilog -formal -sv muon_int8_rtn_quant.sv muon_int8_rtn_formal.sv\n"
+        "prep -top muon_int8_rtn_formal\n[files]\nmuon_int8_rtn_quant.sv\nmuon_int8_rtn_formal.sv\n"
+    )
+    cwd_sby = (
+        "[options]\nmode prove\ndepth 1\n[engines]\nsmtbmc z3\n"
+        "[script]\nread_verilog -formal -sv muon_sg1_cwd_gate.sv muon_cwd_formal.sv\n"
+        "prep -top muon_cwd_formal\n[files]\nmuon_sg1_cwd_gate.sv\nmuon_cwd_formal.sv\n"
+    )
+    specs = (
+        (
+            "M_UE8M0_ZERO_RETURNS_0",
+            RTL / "muon_ue8m0_scale.sv",
+            "e8m0_u8 = 8'd127;",
+            "e8m0_u8 = 8'd0;",
+            FORMAL / "muon_ue8m0_formal.sv",
+            ue8_sby,
+            r"Ue8m0ZeroReturns127",
+        ),
+        (
+            "M_UE8M0_EXP6_OFFBY1",
+            RTL / "muon_ue8m0_scale.sv",
+            "e8m0_u8 = (mant >= 23'h7E0002)",
+            "e8m0_u8 = (mant >= 23'h7E0001)",
+            FORMAL / "muon_ue8m0_formal.sv",
+            ue8_sby,
+            r"Ue8m0Exp6Boundary",
+        ),
+        (
+            "M_INT8_TIES_AWAY_NOT_EVEN",
+            RTL / "muon_int8_rtn_quant.sv",
+            "round_up    = guard & (mag7[0] | round_bit | sticky);",
+            "round_up    = guard;",
+            FORMAL / "muon_int8_rtn_formal.sv",
+            i8_sby,
+            r"Int8TiesToEven",
+        ),
+        (
+            "M_CWD_NEG_ZERO_LEAK",
+            RTL / "muon_sg1_cwd_gate.sv",
+            "wire p_is_zero = (p_fp32[30:0] == 31'd0);",
+            "wire p_is_zero = (p_fp32 == 32'd0);",
+            FORMAL / "muon_cwd_formal.sv",
+            cwd_sby,
+            r"CwdBlocksZero",
+        ),
+    )
+    out: list[dict[str, Any]] = []
+    for name, src, old, new, fml, sby_txt, label in specs:
+        mut_dst = tmp / src.name
+        _mutate_text(src, old, new, mut_dst)
+        out.append(_run_sby_expect_fail(work, name, [mut_dst, fml], sby_txt, label))
+    return out
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run 12 unshadowed RTL/SBY/Z3/Yosys mutants.")
+    parser = argparse.ArgumentParser(description="Run 16 unshadowed RTL/SBY/Z3/Yosys mutants.")
     parser.add_argument("--json-out", type=Path, default=None)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="zipsr_mutants_") as td:
         work = Path(td)
         tmp = work / "_src"
         tmp.mkdir()
-        results = _run_sr_and_packer_mutants(work, tmp) + _run_replay_lfsr_dyn4_mutants(work, tmp)
+        results = (
+            _run_sr_and_packer_mutants(work, tmp)
+            + _run_replay_lfsr_dyn4_mutants(work, tmp)
+            + _run_muon_mutants(work, tmp)
+        )
     killed_n = sum(1 for r in results if r["killed"])
     report = {
         "total_mutants": len(results),

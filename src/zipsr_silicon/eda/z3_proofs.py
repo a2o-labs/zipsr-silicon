@@ -19,6 +19,11 @@ import time
 from typing import Any
 
 from zipsr_silicon.core.prng import verify_wang_asymmetry, wang_hash32_sr_u16
+from zipsr_silicon.eda.z3_muon_proofs import (
+    prove_muon_int8_rtn_full_2p40,
+    prove_muon_sg1_cwd_full_2p64,
+    prove_muon_ue8m0_full_2p32,
+)
 
 
 def _import_z3() -> Any | None:
@@ -288,7 +293,18 @@ def run_all_z3_proofs() -> dict[str, Any]:
     specials = prove_special_values(z3)
     lfsr = prove_lfsr_shift1_alias_rejection(z3)
     wang_asym = prove_wang_asymmetry_z3(z3)
-    all_pass = bool(unbiased["ok"] and specials["ok"] and lfsr["ok"] and wang_asym["ok"])
+    muon_ue8m0 = prove_muon_ue8m0_full_2p32(z3)
+    muon_int8 = prove_muon_int8_rtn_full_2p40(z3)
+    muon_cwd = prove_muon_sg1_cwd_full_2p64(z3)
+    all_pass = bool(
+        unbiased["ok"]
+        and specials["ok"]
+        and lfsr["ok"]
+        and wang_asym["ok"]
+        and muon_ue8m0["ok"]
+        and muon_int8["ok"]
+        and muon_cwd["ok"]
+    )
     return {
         "tool": "z3-solver",
         "status": "passed" if all_pass else "failed",
@@ -298,5 +314,8 @@ def run_all_z3_proofs() -> dict[str, Any]:
         "special_values": specials,
         "lfsr_alias_rejection": lfsr,
         "wang_asymmetry": wang_asym,
+        "muon_ue8m0": muon_ue8m0,
+        "muon_int8_rtn": muon_int8,
+        "muon_sg1_cwd": muon_cwd,
         "all_pass": all_pass,
     }

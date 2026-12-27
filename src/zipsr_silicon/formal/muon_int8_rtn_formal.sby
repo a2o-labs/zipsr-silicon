@@ -1,0 +1,20 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 1
+cover: mode cover
+cover: depth 1
+
+[engines]
+smtbmc z3
+
+[script]
+read_verilog -formal -sv muon_int8_rtn_quant.sv muon_int8_rtn_formal.sv
+prep -top muon_int8_rtn_formal
+
+[files]
+../rtl/muon_int8_rtn_quant.sv
+muon_int8_rtn_formal.sv
