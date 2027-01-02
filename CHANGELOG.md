@@ -5,6 +5,15 @@ All notable changes to `zipsr-silicon` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2027-01-02
+
+> **Status: `READY_PENDING_SILICON`** — Pure-stdlib selftest, ABI contract, and cleanroom RTL/formal packaging are verified locally; full `yosys`/`verilator` toolchain synthesis and simulation sign-off on Open-PDK targets is deferred to the `v0.3.5` cycle.
+
+### Added & Changed
+- **0-DSP Muon & 3D/TDM RTL expansion (`14` packaged `.sv` modules, `34` public exports):** added `UE8M0`/INT8-RTN/`CWD` RTL, golden reference, SBY/Z3 proofs, mutant checks, Open-PDK scaffold, and `ppa_report.v1` parser (preserving `docs/PUBLIC_ABI.json` export contract and `baseline_commit` anchor).
+- **Brand, social preview & CI hardening:** migrated metadata/URLs to `ZipSR/zipsr-silicon`, refreshed evergreen social preview OG header and clean hero/banner SVGs (`v0.2.0`), added `dependabot.yml`, and pinned `ref: ${{ inputs.tag_name || github.ref }}` on both `actions/checkout` steps in `.github/workflows/release.yml` for deterministic `workflow_dispatch` tag rebuilds.
+- **Verification:** `scripts/check_version_sync.py` (`ok: true`), `scripts/a2o_checkpatch.py --strict` (`total=0`), and `python -m zipsr_silicon --selftest` (`ok: true`, `14` RTL modules, `34` exports, `1,024` packed-word vectors `mismatches=0`).
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

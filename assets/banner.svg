@@ -53,6 +53,6 @@
   <rect class="p-bg" x="162" y="105" width="166" height="22" rx="3" stroke-width="1"/>
   <text class="p-txt" x="245" y="116" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600">0 DSP · 0 MUL · 0 DIV</text>
   <text class="t-meta" x="340" y="116" dominant-baseline="central" font-family="'JetBrains Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">
-    v0.1.0 · 392-bit Word (-23.44% SRAM) · Z3 + SBY + TLA+ Proved
+    v0.2.0 · 392-bit Word (-23.44% SRAM) · Z3 + SBY + TLA+ Proved
   </text>
 </svg>

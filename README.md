@@ -19,7 +19,7 @@
 - **Companion packages**: [`zipsr-adamw`](https://github.com/ZipSR/zipsr-adamw) (CUDA/ROCm Triton) · [`zipsr-mlx`](https://github.com/ZipSR/zipsr-mlx) (Apple Silicon MLX Metal 3.1) · Paper [`arXiv:2612.32866`](https://arxiv.org/abs/2612.32866).
 
 <p align="center">
-  <img alt="ZipSR-Silicon v0.1.0 Architecture and 392-bit SRAM Packing Blueprint" src="https://raw.githubusercontent.com/ZipSR/zipsr-silicon/main/assets/hero-mechanism.svg" width="840">
+  <img alt="ZipSR-Silicon v0.2.0 Architecture and 392-bit SRAM Packing Blueprint" src="https://raw.githubusercontent.com/ZipSR/zipsr-silicon/main/assets/hero-mechanism.svg" width="840">
 </p>
 
 ---

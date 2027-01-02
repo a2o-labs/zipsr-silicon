@@ -53,7 +53,7 @@ if TYPE_CHECKING:
     from .sim.roofline import simulate_step_roofline as simulate_step_roofline
     from .sim.sram_capacity import build_sram_capacity_report as build_sram_capacity_report
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 _PUBLIC_EXPORTS: dict[str, tuple[str, str]] = {
     "HARDWARE_TIERS": (".sim.roofline", "HARDWARE_TIERS"),

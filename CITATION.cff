@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use zipsr-silicon in research or hardware engineering, please cite it as below."
 title: "zipsr-silicon: Near-SRAM Optimizer Hard-IP — 0-DSP SystemVerilog RTL, Formal Proofs, 16x16 Checkerboard BRAM Simulator, and LPDDR5X vs HBM Roofline Model"
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-27"
 license: Apache-2.0
 repository-code: "https://github.com/ZipSR/zipsr-silicon"
