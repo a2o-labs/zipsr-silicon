@@ -11,11 +11,13 @@
 
 Do **not** open a public issue for security vulnerabilities.
 
-Instead, report suspected vulnerabilities privately via GitHub Security Advisories at `https://github.com/a2o-labs/zipsr-silicon/security/advisories/new`. Include:
+Instead, report suspected vulnerabilities privately via GitHub Security Advisories at `https://github.com/ZipSR/zipsr-silicon/security/advisories/new`. Include:
 
 - Affected package version and commit hash;
 - Python version, OS, and optional EDA tool versions (Verilator, Yosys, SymbiYosys, Z3) if relevant;
 - Minimal reproducible proof-of-concept (PoC) and impact assessment (for example, unsafe subprocess argument handling in `zipsr_silicon.eda.runner`, RTL/golden-reference bit-level divergence or NaN/Inf/subnormal corruption, supply-chain/workflow privilege escalation, or path traversal during temporary staging).
+
+If GitHub Security Advisories is unavailable, email `security@zipsr.org` (plain text preferred; do not include credentials or private data).
 
 ### Duplicate & AI-Assisted Report Triage
 

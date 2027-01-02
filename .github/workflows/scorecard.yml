@@ -21,7 +21,7 @@ jobs:
     name: scorecard
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: github.event_name != 'pull_request' && (github.repository == 'a2o-labs/zipsr-silicon' || github.event_name != 'schedule')
+    if: github.event_name != 'pull_request' && (github.repository == 'ZipSR/zipsr-silicon' || github.event_name != 'schedule')
     permissions:
       security-events: write # upload Scorecard SARIF
       id-token: write # publish results to OpenSSF API

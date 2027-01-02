@@ -12,7 +12,7 @@
   <rect x="2" y="2" width="876" height="376" rx="8" fill="#020514" stroke="#24305E" stroke-width="1.5"/>
   <line x1="2" y1="46" x2="878" y2="46" stroke="#1E2952" stroke-width="1.2"/>
 
-  <text class="mono" x="28" y="28" font-size="12" font-weight="700" fill="#FFFFFF">[ A2O LABS · ZIPSR-SILICON v0.1.0 ]  392-BIT vs 512-BIT SRAM BLUEPRINT</text>
+  <text class="mono" x="28" y="28" font-size="12" font-weight="700" fill="#FFFFFF">[ ZIPSR · ZIPSR-SILICON v0.1.0 ]  392-BIT vs 512-BIT SRAM BLUEPRINT</text>
   <text class="mono" x="852" y="28" text-anchor="end" font-size="11.5" font-weight="700" fill="#34D399">[ SYSTEMVERILOG RTL · NEAR-SRAM ]</text>
 
   <!-- Bit Scale: 512 bits = 768 px (1.5 px / bit), x = 56..824 -->

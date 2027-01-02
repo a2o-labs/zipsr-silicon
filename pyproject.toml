@@ -11,7 +11,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [
-    { name = "A2O Labs" },
+    { name = "ZipSR" },
 ]
 keywords = [
     "systemverilog",
@@ -43,11 +43,11 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/a2o-labs/zipsr-silicon"
-Repository = "https://github.com/a2o-labs/zipsr-silicon"
-Related = "https://github.com/a2o-labs/zipsr-adamw"
+Homepage = "https://github.com/ZipSR/zipsr-silicon"
+Repository = "https://github.com/ZipSR/zipsr-silicon"
+Related = "https://github.com/ZipSR/zipsr-adamw"
 Paper = "https://arxiv.org/abs/2612.32866"
-Issues = "https://github.com/a2o-labs/zipsr-silicon/issues"
+Issues = "https://github.com/ZipSR/zipsr-silicon/issues"
 
 [project.scripts]
 zipsr-silicon-sim = "zipsr_silicon.cli.sim:main"

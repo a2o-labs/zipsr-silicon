@@ -4,9 +4,9 @@
 
 ## Links
 - PyPI: https://pypi.org/project/zipsr-silicon/
-- GitHub Repository: https://github.com/a2o-labs/zipsr-silicon
-- Companion CUDA/ROCm Triton Repo: https://github.com/a2o-labs/zipsr-adamw
-- Companion Apple Silicon MLX Repo: https://github.com/a2o-labs/zipsr-mlx
+- GitHub Repository: https://github.com/ZipSR/zipsr-silicon
+- Companion CUDA/ROCm Triton Repo: https://github.com/ZipSR/zipsr-adamw
+- Companion Apple Silicon MLX Repo: https://github.com/ZipSR/zipsr-mlx
 - Paper (`arXiv:2612.32866`): https://arxiv.org/abs/2612.32866
 - License: Apache-2.0
 

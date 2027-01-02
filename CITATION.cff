@@ -4,13 +4,13 @@ title: "zipsr-silicon: Near-SRAM Optimizer Hard-IP — 0-DSP SystemVerilog RTL, 
 version: "0.1.0"
 date-released: "2026-12-27"
 license: Apache-2.0
-repository-code: "https://github.com/a2o-labs/zipsr-silicon"
-url: "https://github.com/a2o-labs/zipsr-silicon"
+repository-code: "https://github.com/ZipSR/zipsr-silicon"
+url: "https://github.com/ZipSR/zipsr-silicon"
 identifiers:
   - type: other
     value: "arXiv:2612.32866"
 authors:
-  - name: "ZipSR-Silicon Authors (A2O Labs)"
+  - name: "ZipSR-Silicon Authors (ZipSR)"
 preferred-citation:
   type: article
   title: "ZipSRAdamW: Masterless 4-Bit AdamW via Emb32/LN32 Protection, Zero-Division Preconditioner-Space Stochastic Rounding, and Single-Pass Fused Triton Kernels"

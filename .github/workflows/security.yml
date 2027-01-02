@@ -20,7 +20,7 @@ jobs:
     name: codeql (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    if: github.repository == 'a2o-labs/zipsr-silicon' || github.event_name != 'schedule'
+    if: github.repository == 'ZipSR/zipsr-silicon' || github.event_name != 'schedule'
     permissions:
       actions: read # CodeQL workflow analysis
       contents: read
@@ -48,7 +48,7 @@ jobs:
     name: bandit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.repository == 'a2o-labs/zipsr-silicon' || github.event_name != 'schedule'
+    if: github.repository == 'ZipSR/zipsr-silicon' || github.event_name != 'schedule'
     permissions:
       contents: read
       security-events: write # upload Bandit SARIF
@@ -81,7 +81,7 @@ jobs:
     name: zizmor
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.repository == 'a2o-labs/zipsr-silicon' || github.event_name != 'schedule'
+    if: github.repository == 'ZipSR/zipsr-silicon' || github.event_name != 'schedule'
     permissions:
       actions: read # zizmor workflow audit
       contents: read
@@ -159,7 +159,7 @@ jobs:
     name: license-audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.repository == 'a2o-labs/zipsr-silicon' || github.event_name != 'schedule'
+    if: github.repository == 'ZipSR/zipsr-silicon' || github.event_name != 'schedule'
     permissions:
       contents: read
     steps:
