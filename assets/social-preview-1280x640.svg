@@ -1,133 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="ZipSR-Silicon">
+  <title>zipsr-silicon — Zero-DSP Near-SRAM SystemVerilog RTL</title>
   <style>
     text { font-variant-numeric: tabular-nums; }
-    .sans { font-family: 'Inter', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-    .mono { font-family: 'JetBrains Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .math { font-family: 'Computer Modern', 'Latin Modern Math', 'DejaVu Serif', Georgia, serif; font-style: italic; }
+    .sans { font-family: 'Inter', 'Noto Sans', 'DejaVu Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'JetBrainsMono Nerd Font', 'Noto Sans Mono', 'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
   </style>
-  <defs>
-    <pattern id="sp-hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.68"/>
-    </pattern>
-  </defs>
   <rect width="1280" height="640" fill="#01030C"/>
   <rect x="48" y="44" width="1184" height="552" rx="10" fill="#020514" stroke="#24305E" stroke-width="1.5"/>
   <g stroke="#33427A" stroke-width="1.2" fill="none">
     <path d="M60 64h14M67 57v14M1206 64h14M1213 57v14M60 576h14M67 569v14M1206 576h14M1213 569v14"/>
   </g>
 
-  <text class="mono" x="84" y="84" font-size="13" font-weight="700" fill="#8892B0">A2O LABS · ZIPSR MASTERLESS MATRIX</text>
-  <text class="mono" x="1196" y="84" text-anchor="end" font-size="13" font-weight="700" fill="#34D399">CUDA/ROCm  ·  Apple Metal  ·  [ FPGA / ASIC RTL ]</text>
-  <line x1="84" y1="100" x2="1196" y2="100" stroke="#1E2952" stroke-width="1.2"/>
+  <text class="mono" x="96" y="92" font-size="13" font-weight="700" fill="#8892B0" letter-spacing="1.0">ZIPSR  //  MASTERLESS LOW-BIT MATRIX</text>
+  <text class="mono" x="1184" y="92" text-anchor="end" font-size="13" font-weight="700" fill="#34D399" letter-spacing="0.8">[ FPGA · ASIC · SYSTEMVERILOG RTL ]</text>
+  <line x1="96" y1="114" x2="1184" y2="114" stroke="#1E2952" stroke-width="1.2"/>
 
-  <!-- Left Column (x=84..520, width 436) -->
-  <g transform="translate(84,122) scale(0.71875)">
-  <defs>
-    <pattern id="sram-sp-ico" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.15" stroke-opacity="0.72"/>
-    </pattern>
-  </defs>
-  <rect width="128" height="128" rx="12" fill="#020514" stroke="#1E2952" stroke-width="1.2"/>
-  <g stroke="#1E2952" stroke-width="1" fill="none">
-    <path d="M10 14h8M14 10v8M110 14h8M114 10v8M10 114h8M14 110v8M110 114h8M114 110v8"/>
+  <g transform="translate(96,196) scale(0.75)">
+    <defs>
+      <pattern id="sram-sp-ico" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.15" stroke-opacity="0.72"/>
+      </pattern>
+    </defs>
+    <rect width="128" height="128" rx="12" fill="#020514" stroke="#1E2952" stroke-width="1.2"/>
+    <g stroke="#1E2952" stroke-width="1" fill="none">
+      <path d="M10 14h8M14 10v8M110 14h8M114 10v8M10 114h8M14 110v8M110 114h8M114 110v8"/>
+    </g>
+    <g fill="url(#sram-sp-ico)">
+      <rect x="85.25" y="22" width="18.75" height="15"/>
+      <rect x="85.25" y="46" width="18.75" height="15"/>
+      <rect x="85.25" y="70" width="18.75" height="15"/>
+      <rect x="85.25" y="94" width="18.75" height="15"/>
+    </g>
+    <g fill="none" stroke="#FFFFFF" stroke-width="1.5">
+      <rect x="24" y="22" width="80" height="15"/>
+      <rect x="24" y="46" width="80" height="15"/>
+      <rect x="24" y="70" width="80" height="15"/>
+      <rect x="24" y="94" width="80" height="15"/>
+    </g>
+    <line x1="85.25" y1="15" x2="85.25" y2="115" stroke="#34D399" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+    <rect x="26.5" y="24.5" width="56.25" height="10" fill="#FFFFFF"/>
+    <rect x="59" y="48.5" width="19" height="10" fill="#FFFFFF"/>
+    <rect x="42" y="72.5" width="19" height="10" fill="#FFFFFF"/>
+    <rect x="26.5" y="96.5" width="7" height="10" fill="#34D399"/>
   </g>
-  <g fill="url(#sram-sp-ico)">
-    <rect x="85.25" y="22" width="18.75" height="15"/>
-    <rect x="85.25" y="46" width="18.75" height="15"/>
-    <rect x="85.25" y="70" width="18.75" height="15"/>
-    <rect x="85.25" y="94" width="18.75" height="15"/>
-  </g>
-  <g fill="none" stroke="#FFFFFF" stroke-width="1.5">
-    <rect x="24" y="22" width="80" height="15"/>
-    <rect x="24" y="46" width="80" height="15"/>
-    <rect x="24" y="70" width="80" height="15"/>
-    <rect x="24" y="94" width="80" height="15"/>
-  </g>
-  <line x1="85.25" y1="15" x2="85.25" y2="115" stroke="#34D399" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-  <rect x="26.5" y="24.5" width="56.25" height="10" fill="#FFFFFF"/>
-  <rect x="59" y="48.5" width="19" height="10" fill="#FFFFFF"/>
-  <rect x="42" y="72.5" width="19" height="10" fill="#FFFFFF"/>
-  <rect x="26.5" y="96.5" width="7" height="10" fill="#34D399"/>
-</g>
-  <text class="sans" x="196" y="162" font-size="40" font-weight="800" fill="#FFFFFF" letter-spacing="-1">zipsr-silicon</text>
-  <rect x="198" y="178" width="76" height="24" rx="3" fill="#FFFFFF"/>
-  <text class="mono" x="236" y="190" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#020514">v0.1.0</text>
-  <rect x="284" y="178" width="206" height="24" rx="3" fill="#041E19" stroke="#34D399" stroke-width="1.2"/>
-  <text class="mono" x="387" y="190" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="700" fill="#34D399">SYSTEMVERILOG RTL</text>
+  <text class="sans" x="218" y="262" font-size="56" font-weight="800" fill="#FFFFFF" letter-spacing="-1.5">zipsr-silicon</text>
 
-  <text class="sans" x="84" y="246" font-size="18.5" font-weight="700" fill="#FFFFFF">Zero-DSP, Division-Free, Formally Verified</text>
-  <text class="sans" x="84" y="272" font-size="18.5" font-weight="700" fill="#CBD5E1">RTL for 4-bit Stochastic-Rounded Optimization.</text>
-  <text class="mono" x="84" y="300" font-size="11.5" fill="#8892B0">9 Synthesizable Modules (1,146 LOC) · ARX &amp; Wang-Hash PRNG</text>
+  <text class="sans" x="96" y="344" font-size="22" font-weight="600" fill="#FFFFFF">Zero-DSP, division-free, formally verified RTL for 4-bit SR optimization.</text>
+  <text class="sans" x="96" y="378" font-size="22" font-weight="500" fill="#A8B3CF">Near-SRAM 392-bit word packing with Z3, SymbiYosys, and TLA+ proofs.</text>
 
-  <g transform="translate(84, 322)">
-    <rect width="436" height="54" rx="4" fill="#060B24" stroke="#24305E" stroke-width="1.2"/>
-    <text class="mono" x="16" y="21" font-size="10.5" fill="#8892B0">YOSYS 0.62 SYNTHESIS COST (HARDIP TOP)</text>
-    <text class="mono" x="16" y="42" font-size="11.5" font-weight="700" fill="#FFFFFF">Xilinx 4,733 LUT / 4,546 FF · 0 MUL/DIV</text>
-    <text class="mono" x="420" y="34" text-anchor="end" font-size="21" font-weight="800" fill="#34D399">0 DSP</text>
-  </g>
-  <g transform="translate(84, 386)">
-    <rect width="436" height="54" rx="4" fill="#060B24" stroke="#24305E" stroke-width="1.2"/>
-    <text class="mono" x="16" y="21" font-size="10.5" fill="#8892B0">ON-CHIP SRAM PACKING (392b vs 512b)</text>
-    <text class="mono" x="16" y="42" font-size="12.5" font-weight="700" fill="#FFFFFF">-120 Bits Saved / Word</text>
-    <text class="mono" x="420" y="34" text-anchor="end" font-size="19" font-weight="800" fill="#34D399">-23.4375%</text>
-  </g>
-  <g transform="translate(84, 450)">
-    <rect width="436" height="54" rx="4" fill="#060B24" stroke="#24305E" stroke-width="1.2"/>
-    <text class="mono" x="16" y="21" font-size="10.5" fill="#8892B0">Z3 4.16.0 + SBY 0.61 + TLA+ FORMAL PROOF</text>
-    <text class="mono" x="16" y="42" font-size="12.5" font-weight="700" fill="#FFFFFF">Unmasked Mutants</text>
-    <text class="mono" x="420" y="34" text-anchor="end" font-size="18.5" font-weight="800" fill="#FFFFFF">22/22 KILLED</text>
-  </g>
+  <rect x="96" y="420" width="194" height="34" rx="4" fill="#041E19" stroke="#34D399" stroke-width="1"/>
+  <text class="mono" x="193" y="437" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="700" fill="#34D399" letter-spacing="0.4">3.06 B/p · 392b WORD</text>
+  <rect x="302" y="420" width="198" height="34" rx="4" fill="#060B24" stroke="#FFFFFF" stroke-width="1"/>
+  <text class="mono" x="401" y="437" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.4">0 DSP · 0 MUL · 0 DIV</text>
+  <rect x="512" y="420" width="178" height="34" rx="4" fill="#060B24" stroke="#24305E" stroke-width="1"/>
+  <text class="mono" x="601" y="437" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="700" fill="#CBD5E1" letter-spacing="0.4">FORMALLY VERIFIED</text>
+  <rect x="702" y="420" width="118" height="34" rx="4" fill="#060B24" stroke="#24305E" stroke-width="1"/>
+  <text class="mono" x="761" y="437" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="700" fill="#8892B0" letter-spacing="0.4">APACHE-2.0</text>
 
-  <line x1="544" y1="118" x2="544" y2="510" stroke="#24305E" stroke-width="1.2" stroke-dasharray="5 4"/>
-
-  <!-- Right Column: Wafer Bit-Field Blueprint -->
-  <rect x="568" y="122" width="628" height="382" rx="6" fill="#04081C" stroke="#24305E" stroke-width="1.2"/>
-  <text class="mono" x="596" y="154" font-size="12.5" font-weight="700" fill="#FFFFFF">WORD392 vs 512-BIT SRAM BIT-FIELD BLUEPRINT</text>
-
-  <!-- Clean non-overlapping bit labels -->
-  <text class="mono" x="596" y="182" font-size="10.5" fill="#8892B0">[391:136] 256b</text>
-  <text class="mono" x="920" y="182" text-anchor="middle" font-size="10.5" fill="#8892B0">[135:72]</text>
-  <text class="mono" x="992" y="182" text-anchor="middle" font-size="10.5" fill="#8892B0">[71:8]</text>
-  <text class="mono" x="1044" y="182" font-size="10.5" font-weight="700" fill="#34D399">392b</text>
-  <text class="mono" x="1172" y="182" text-anchor="end" font-size="10.5" fill="#8892B0">512b</text>
-
-  <rect x="1037" y="194" width="135" height="74" fill="url(#sp-hatch)"/>
-  <rect x="1028" y="195" width="9" height="72" fill="#34D399" fill-opacity="0.32"/>
-  <rect x="596" y="194" width="576" height="74" fill="none" stroke="#FFFFFF" stroke-width="2"/>
-  <line x1="884" y1="194" x2="884" y2="268" stroke="#FFFFFF" stroke-width="1.6"/>
-  <line x1="956" y1="194" x2="956" y2="268" stroke="#FFFFFF" stroke-width="1.6"/>
-  <line x1="1028" y1="194" x2="1028" y2="268" stroke="#FFFFFF" stroke-width="1.6"/>
-  <line x1="1037" y1="186" x2="1037" y2="278" stroke="#34D399" stroke-width="2" stroke-dasharray="5 3"/>
-
-  <text class="mono" x="740" y="228" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">W_bf16 (256b)</text>
-  <text class="math" x="740" y="248" text-anchor="middle" font-size="12.5" fill="#CBD5E1">Masterless Weights</text>
-  <text class="mono" x="920" y="228" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">m_nf4</text>
-  <text class="mono" x="920" y="247" text-anchor="middle" font-size="10.5" fill="#CBD5E1">64b</text>
-  <text class="mono" x="992" y="228" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">v_dyn4</text>
-  <text class="mono" x="992" y="247" text-anchor="middle" font-size="10.5" fill="#CBD5E1">64b</text>
-
-  <rect x="1045" y="217" width="119" height="28" rx="3" fill="#020514" stroke="#34D399" stroke-width="1.2"/>
-  <text class="mono" x="1104.5" y="231" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#34D399">-23.44% SRAM</text>
-
-  <text class="mono" x="816" y="294" text-anchor="middle" font-size="11" fill="#CBD5E1">ACTIVE 392-BIT WORD (256b + 64b + 64b + 8b scale)</text>
-  <text class="mono" x="1104" y="294" text-anchor="middle" font-size="11" font-weight="700" fill="#34D399">-120b SAVED</text>
-
-  <!-- 9 RTL Modules Grid -->
-  <rect x="596" y="306" width="576" height="96" rx="4" fill="#060B24" stroke="#1E2952" stroke-width="1.2"/>
-  <text class="mono" x="612" y="326" font-size="10.5" font-weight="700" fill="#94A3B8">9 SYNTHESIZABLE RTL MODULES (1,146 LOC · VERILATOR 5.048 -Wall 0 WARN):</text>
-  <text class="mono" x="612" y="347" font-size="10.5" fill="#FFFFFF">word392_packer  ·  word392_unpacker  ·  bf16_sr_unit  ·  dyn4_sr_divfree</text>
-  <text class="mono" x="612" y="367" font-size="10.5" fill="#FFFFFF">prng_arx_zero_mult  ·  prng_wang_hash32  ·  zipsr_sr_top</text>
-  <text class="mono" x="612" y="387" font-size="10.5" fill="#FFFFFF">nearsram_checkerboard_ctrl  ·  nearsram_zipsr_hardip_top</text>
-
-  <!-- Chip Silkscreen Plate -->
-  <rect x="596" y="412" width="576" height="78" rx="4" fill="#041518" stroke="#34D399" stroke-width="1.6"/>
-  <circle cx="616" cy="434" r="4.5" fill="#34D399"/>
-  <text class="mono" x="632" y="438" font-size="11.2" font-weight="700" fill="#34D399">XILINX 4,733 LUT / 4,546 FF / 0 DSP  |  ECP5 5,180 LUT4</text>
-  <text class="mono" x="632" y="460" font-size="11" fill="#E2E8F0">Z3 4.16.0 + SBY 0.61 + TLA+ PROVED  |  22/22 MUTANTS KILLED</text>
-  <text class="mono" x="632" y="479" font-size="10.2" fill="#94A3B8">SILKSCREEN: 0 DSP | 0 MUL | 0 DIV | VERILATOR 5.048 -Wall 0 WARN</text>
-
-  <rect x="84" y="522" width="1112" height="44" rx="4" fill="#060B24" stroke="#24305E" stroke-width="1.2"/>
-  <text class="mono" x="102" y="544" dominant-baseline="central" font-size="12" font-weight="600" fill="#CBD5E1">
-    TARGET ARCHITECTURES:  AI Accelerator Datapaths  ·  Tenstorrent / AMD / FPGA Soft-Logic  ·  Division-Free Preconditioned ASIC Blocks
-  </text>
+  <line x1="96" y1="514" x2="1184" y2="514" stroke="#1E2952" stroke-width="1.2"/>
+  <text class="mono" x="96" y="550" font-size="12.5" font-weight="600" fill="#8892B0" letter-spacing="1.0">ZIPSR.ORG  ·  GITHUB.COM/ZIPSR/ZIPSR-SILICON</text>
+  <text class="mono" x="1184" y="550" text-anchor="end" font-size="12.5" font-weight="600" fill="#8892B0" letter-spacing="1.0">STEWARDED BY HESPEREL</text>
 </svg>
